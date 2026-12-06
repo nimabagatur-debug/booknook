@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админ · Номын тавиур</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm back-office ledger for the shop owner
+   IDEA: the librarian's desk — order slips, stock list, loan cards, request slips
+   PICTURE: the working lists themselves
+   COLOUR and TYPE: same oxblood / paper / teal as the shop; Lora + Nunito
+   LAYOUT: header bar, tabs, one working column up to 1100px */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#17100f);--ink:light-dark(#22161a,#f4ece6);--soft:light-dark(#6b5a5e,#bba9a4);--ox:light-dark(#7a1f2b,#a8323f);--teal:light-dark(#0b7a83,#3fc2cb);--card:light-dark(#fff,#221817);--line:light-dark(#eadfd9,#3a2b29);--paper:light-dark(#f6efe7,#1f1615);--gold:light-dark(#9a6a00,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--teal);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:inherit}.btn.red{background:var(--ox)}.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.note{font-size:13px;color:var(--soft)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+<script src="db.js"></script>
+</head>
+<body>
+
+<style>
+.bar{background:var(--ox);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.bar h1{font-size:22px;margin-right:auto}
+.bar a,.bar button{color:#fff}
+.bar .btn.ghost{border-color:#ffffff66}
+.demo{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+</style>
+<header class="bar"><div class="wrap"><h1>Номын тавиур · Админ</h1><a class="btn ghost sm" href="index.html">Сайт руу</a><button class="btn ghost sm" id="logout" hidden>Гарах</button></div></header>
+<div class="demo" id="demo" hidden><div class="wrap"><b>Демо горим.</b> config.js-д Supabase түлхүүр оруулаагүй тул өөрчлөлт зөвхөн энэ хөтөч дээр хадгалагдана, үйлчлүүлэгчид харагдахгүй. <button class="btn ghost sm" id="reset" style="margin-left:6px">Жишээ өгөгдөл сэргээх</button></div></div>
+
+<style>
+.login{max-width:400px;margin:56px auto;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.login h2{font-size:26px;margin-bottom:6px}
+.f label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+.f input,.f select,.f textarea{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+.f input[type=color]{padding:4px;width:64px}
+.f input[type=file]{padding:8px;min-height:0}
+.f .chk{display:flex;align-items:center;gap:8px;font-weight:600}.f .chk input{width:auto;min-height:0}
+.err{color:var(--ox);font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<section id="loginView" hidden><form class="login f" id="loginForm" novalidate>
+  <h2>Нэвтрэх</h2><p class="note" id="loginNote">Зөвхөн админ нэвтэрнэ.</p>
+  <div id="liveFields"><label for="em">Имэйл</label><input id="em" type="email" autocomplete="username"><label for="pw">Нууц үг</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="btn" style="width:100%;margin-top:8px" id="loginBtn">Нэвтрэх</button>
+</form></section>
+
+<style>
+.tabs{display:flex;gap:4px;margin:24px 0 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:8px 14px;border:0;background:none;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ox)}
+.tabs b{background:var(--paper);border-radius:999px;padding:0 8px;font-size:13px;margin-left:4px}
+.tabs b.hot{background:var(--ox);color:#fff}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.head input,.head select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
+.head input{flex:1 1 220px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.panel h3{font-size:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;align-items:end}
+.cov{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+.covprev{width:96px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;background:var(--card);border:1.5px dashed var(--line);overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--soft);text-align:center;padding:4px}
+.covprev img{width:100%;height:100%;object-fit:cover;display:block}
+.covprev.has{padding:0;border-style:solid}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:700;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;white-space:nowrap}th.n{text-align:right}
+.bk{display:flex;gap:10px;align-items:center}
+.sw{flex:none;width:30px;height:44px;border-radius:2px 4px 4px 2px;box-shadow:inset 3px 0 0 #0003;overflow:hidden}
+.sw img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{font-size:13px;font-weight:700;white-space:nowrap}.tag.ok{color:var(--teal)}.tag.out{color:var(--ox)}
+.rowacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.late{color:var(--ox);font-weight:800}
+.empty{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft)}
+@media(max-width:700px){.g2,.g4{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-size:13px}.stack td.n{text-align:start}.rowacts{justify-content:flex-start}}
+</style>
+<style>
+.ords{display:grid;gap:14px}
+.ord{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.ord.new{border-left-color:var(--ox)}.ord.paid{border-left-color:var(--gold)}.ord.handed{border-left-color:var(--teal)}.ord.cancelled{opacity:.6}
+.oh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.oh b{font-size:18px}
+.st{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--paper)}
+.st.new{background:var(--ox);color:#fff}.st.paid{background:var(--gold);color:#fff}.st.handed{background:var(--teal);color:#fff}
+.og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.og span.note{display:block}
+.ord ul{margin:6px 0 10px;padding-left:18px}
+.of{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.of b{white-space:nowrap}
+@media(max-width:600px){.og{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="appView" class="wrap" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="orders" aria-selected="true">Захиалгууд <b id="cOrd">0</b></button>
+    <button role="tab" data-tab="books" aria-selected="false">Номууд <b id="cBooks">0</b></button>
+    <button role="tab" data-tab="rentals" aria-selected="false">Түрээсэлсэн <b id="cRent">0</b></button>
+    <button role="tab" data-tab="requests" aria-selected="false">Номын хүсэлт <b id="cReq">0</b></button>
+  </div>
+
+  <section id="tab-orders">
+    <div class="head"><select id="of" aria-label="Захиалгын төлөв"><option value="active">Идэвхтэй (шинэ, төлсөн)</option><option value="new">Шинэ</option><option value="paid">Төлбөр орсон</option><option value="handed">Хүлээлгэж өгсөн</option><option value="cancelled">Цуцалсан</option><option value="all">Бүгд</option></select><button class="btn ghost sm" id="reload">Шинэчлэх</button></div>
+    <div id="ordList" class="ords"></div>
+  </section>
+
+  <section id="tab-books" hidden>
+    <div class="head"><input id="bq" type="search" placeholder="Ном хайх" aria-label="Ном хайх"><button class="btn" id="addBook">+ Ном нэмэх</button></div>
+    <form class="panel f" id="bookForm" hidden novalidate>
+      <h3 id="bfTitle">Ном нэмэх</h3>
+      <div class="cov">
+        <div class="covprev" id="covPrev">Зураг алга</div>
+        <div><label for="cf">Хавтасны зураг</label><input id="cf" type="file" accept="image/*">
+          <div class="acts" style="margin-top:8px"><button type="button" class="btn ghost sm" id="covDel">Зураг хасах</button></div>
+          <p class="note">Утсаараа номын нүүрийг босоогоор нь авч оруулаарай. Зураг автоматаар жижгэрнэ. Зураггүй бол доорх өнгөөр харагдана.</p></div>
+      </div>
+      <div class="g2">
+        <div><label for="tmn">Нэр (монгол) *</label><input id="tmn"></div>
+        <div><label for="ten">Нэр (англи)</label><input id="ten"></div>
+        <div><label for="amn">Зохиолч (монгол)</label><input id="amn"></div>
+        <div><label for="aen">Зохиолч (англи)</label><input id="aen"></div>
+      </div>
+      <div class="g4">
+        <div><label for="gen">Төрөл</label><select id="gen"></select></div>
+        <div><label for="pr">Үнэ / 7 хоног (₮) *</label><input id="pr" type="number" inputmode="numeric" min="100" max="5000" step="100"></div>
+        <div><label for="cp">Хувь (ширхэг) *</label><input id="cp" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div><label for="col">Өнгө (зураггүй үед)</label><input id="col" type="color" value="#7a1f2b"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="lt"> Цайвар өнгө (бичиг нь бараан)</label>
+      <div class="err" id="berr" role="alert"></div>
+      <div class="acts"><button class="btn" id="saveBook">Хадгалах</button><button class="btn ghost" type="button" id="cancelBook">Болих</button></div>
+    </form>
+    <form class="panel f" id="rentForm" hidden novalidate>
+      <h3 id="rfTitle">Түрээслүүлсэн гэж тэмдэглэх</h3>
+      <div class="g2">
+        <div><label for="rdue">Буцааж өгөх огноо *</label><input id="rdue" type="date"></div>
+        <div><label for="rnote">Тэмдэглэл (түрээслэгчийн нэр, утас)</label><input id="rnote"></div>
+      </div>
+      <div class="err" id="rerr" role="alert"></div>
+      <div class="acts"><button class="btn">Тэмдэглэх</button><button class="btn ghost" type="button" id="cancelRent">Болих</button></div>
+    </form>
+    <div id="bookList"></div>
+  </section>
+
+  <section id="tab-rentals" hidden><div id="rentList"></div></section>
+  <section id="tab-requests" hidden><div id="reqList"></div></section>
+  <p class="note" style="margin:28px 0" id="msg" role="status"></p>
+</main>
+
+<script>
+{
+const GENRES={hist:"Түүх",mnlit:"Монгол уран зохиол",classic:"Сонгодог",kids:"Хүүхдийн",fantasy:"Уран зөгнөл",scifi:"Шинжлэх ухааны уран зөгнөл",nonfic:"Танин мэдэхүй",self:"Өөрийгөө хөгжүүлэх",fiction:"Уран зохиол",tech:"Технологи"};
+const STATUS={new:"Шинэ",paid:"Төлбөр орсон",handed:"Хүлээлгэж өгсөн",cancelled:"Цуцалсан"};
+const PLANS={Reader:"Уншигч",Family:"Гэр бүл"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>"₮"+Math.round(n||0).toLocaleString("en-US");
+const dt=s=>{if(!s)return"";const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return `${y}.${String(m).padStart(2,"0")}.${String(d).padStart(2,"0")}`};
+const dtt=s=>{const d=new Date(s);return isNaN(d)?"":`${dt(DB.iso(d))} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const dayMn=s=>{if(!s)return"";const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return `${["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"][new Date(y,m-1,d).getDay()]}, ${m}-р сарын ${d}`};
+const today=()=>DB.iso(new Date());
+const ss={get(){try{return sessionStorage.getItem("bn-demo-admin")==="1"}catch(e){return false}},set(v){try{v?sessionStorage.setItem("bn-demo-admin","1"):sessionStorage.removeItem("bn-demo-admin")}catch(e){}}};
+let books=[],rentals=[],requests=[],orders=[],editId=null,rentId=null,armed=null,demoIn=false;
+let coverUrl=null,coverCanvas=null;
+
+$("gen").innerHTML=Object.entries(GENRES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--ox)":""};
+const thumb=b=>`<span class="sw" style="background:${esc(b.color)}">${b.cover_url?`<img src="${esc(b.cover_url)}" alt="">`:""}</span>`;
+
+async function refresh(){
+  try{[books,rentals,requests,orders]=await Promise.all([DB.books(),DB.rentals(),DB.requests(),DB.orders()])}
+  catch(e){say("Өгөгдөл ачаалж чадсангүй: "+(e.message||e),true);return}
+  const nNew=orders.filter(o=>o.status==="new").length;
+  $("cOrd").textContent=nNew;$("cOrd").classList.toggle("hot",nNew>0);
+  $("cBooks").textContent=books.length;$("cRent").textContent=rentals.length;$("cReq").textContent=requests.length;
+  renderOrders();renderBooks();renderRentals();renderRequests();
+}
+function renderOrders(){
+  const f=$("of").value;
+  const list=orders.filter(o=>f==="all"||(f==="active"?["new","paid"].includes(o.status):o.status===f));
+  $("ordList").innerHTML=!list.length?`<div class="empty">${orders.length?"Энэ төлөвт захиалга алга.":"Захиалга ирээгүй байна. Үйлчлүүлэгч сайтаар захиалга өгөхөд энд гарна."}</div>`:
+  list.map(o=>{
+    const items=Array.isArray(o.items)?o.items:[];
+    const where=o.method==="p"?`<b>${esc(o.pickup_point)}</b><br>${esc(dayMn(o.pickup_day))} · ${esc(o.pickup_time)}`:`<b>Хүргэлт:</b> ${esc(o.district)}<br>${esc(o.place)}`;
+    const btns=o.status==="new"?`<button class="btn sm" data-paid="${o.id}">Төлбөр орсон</button><button class="btn ghost sm" data-cancel="${o.id}">${armed==="c"+o.id?"Тийм, цуцлах":"Цуцлах"}</button>`
+      :o.status==="paid"?`<button class="btn sm" data-hand="${o.id}">Хүлээлгэж өгсөн</button><button class="btn ghost sm" data-cancel="${o.id}">${armed==="c"+o.id?"Тийм, цуцлах":"Цуцлах"}</button>`:"";
+    return `<article class="ord ${esc(o.status)}">
+      <div class="oh"><b>${esc(o.code)}</b><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span><span class="note">${dtt(o.created_at)}</span></div>
+      <div class="og"><div><span class="note">Үйлчлүүлэгч</span>${esc(o.name)}<br>${esc(o.phone)}</div><div><span class="note">Хүлээн авах</span>${where}</div></div>
+      ${o.plan?`<div><span class="note">Багц:</span> ${esc(PLANS[o.plan]||o.plan)}</div>`:""}
+      <ul>${items.map(i=>`<li>${esc(i.title)} — ${i.waitlist?"хүлээлэг":`${esc(i.weeks)} долоо хоног · ${fmt(i.cost)}`}</li>`).join("")}</ul>
+      <div class="of"><b>Нийт: ${fmt(o.total)}</b><div class="rowacts">${btns}</div></div>
+    </article>`}).join("");
+}
+function renderBooks(){
+  const q=$("bq").value.trim().toLowerCase();
+  const list=books.filter(b=>[b.title_mn,b.title_en,b.author_mn,b.author_en].join(" ").toLowerCase().includes(q));
+  $("bookList").innerHTML=!list.length?`<div class="empty">${books.length?"Хайлтад тохирох ном алга.":"Ном алга. “+ Ном нэмэх” дарж эхлээрэй."}</div>`:
+  `<table class="stack"><thead><tr><th>Ном</th><th>Төрөл</th><th class="n">Үнэ</th><th class="n">Хувь</th><th>Төлөв</th><th></th></tr></thead><tbody>${list.map(b=>`<tr>
+    <td data-l="Ном"><div class="bk">${thumb(b)}<div><b>${esc(b.title_mn)}</b><br><span class="note">${esc(b.title_en)}${b.author_mn||b.author_en?" · "+esc(b.author_mn||b.author_en):""}</span></div></div></td>
+    <td data-l="Төрөл">${esc(GENRES[b.genre]||b.genre)}</td>
+    <td data-l="Үнэ" class="n">${fmt(b.price)}</td>
+    <td data-l="Хувь" class="n">${b.avail} / ${b.copies}</td>
+    <td data-l="Төлөв">${b.avail?`<span class="tag ok">${b.avail} байна</span>`:`<span class="tag out">Бүгд түрээсэнд</span>`}${b.next_due?`<br><span class="note">Эхний буцах: ${dt(b.next_due)}</span>`:""}</td>
+    <td><div class="rowacts"><button class="btn sm" data-rent="${b.id}" ${b.avail?"":"disabled"}>Түрээслүүлэх</button><button class="btn ghost sm" data-edit="${b.id}">Засах</button><button class="btn ghost sm" data-del="${b.id}">${armed===b.id?"Тийм, устгах":"Устгах"}</button></div></td>
+  </tr>`).join("")}</tbody></table>`;
+}
+function renderRentals(){
+  $("rentList").innerHTML=!rentals.length?`<div class="empty">Одоогоор түрээсэнд байгаа ном алга.</div>`:
+  `<table class="stack"><thead><tr><th>Ном</th><th>Тэмдэглэл</th><th>Буцаах огноо</th><th></th></tr></thead><tbody>${[...rentals].sort((a,b)=>a.due_date<b.due_date?-1:1).map(r=>{const b=books.find(x=>x.id===r.book_id);const late=r.due_date<today();return `<tr>
+    <td data-l="Ном"><div class="bk">${b?thumb(b):""}<b>${esc(b?b.title_mn:"(устсан ном)")}</b></div></td>
+    <td data-l="Тэмдэглэл">${esc(r.note)||'<span class="note">—</span>'}</td>
+    <td data-l="Буцаах"><span class="${late?"late":""}">${dt(r.due_date)}${late?" · хоцорсон":""}</span></td>
+    <td><div class="rowacts"><button class="btn sm" data-ret="${r.id}">Буцааж өгсөн</button></div></td></tr>`}).join("")}</tbody></table>`;
+}
+function renderRequests(){
+  $("reqList").innerHTML=!requests.length?`<div class="empty">Номын хүсэлт ирээгүй байна.</div>`:
+  `<table class="stack"><thead><tr><th>Ном</th><th>Хүссэн хүн</th><th>Огноо</th><th></th></tr></thead><tbody>${requests.map(r=>`<tr>
+    <td data-l="Ном"><b>${esc(r.title)}</b>${r.author?`<br><span class="note">${esc(r.author)}</span>`:""}</td>
+    <td data-l="Хүн">${esc(r.name)||"—"}<br><span class="note">${esc(r.phone)}</span></td>
+    <td data-l="Огноо">${dt(r.created_at)}</td>
+    <td><div class="rowacts"><button class="btn ghost sm" data-addreq="${r.id}">Ном болгон нэмэх</button><button class="btn ghost sm" data-delreq="${r.id}">Устгах</button></div></td></tr>`).join("")}</tbody></table>`;
+}
+function showCover(){
+  const p=$("covPrev"),src=coverCanvas?coverCanvas.toDataURL("image/jpeg",.7):coverUrl;
+  p.classList.toggle("has",!!src);
+  p.innerHTML=src?`<img src="${esc(src)}" alt="Хавтас">`:"Зураг алга";
+}
+function openBookForm(b,prefill){
+  editId=b?b.id:null;$("rentForm").hidden=true;
+  $("bfTitle").textContent=b?"Ном засах":"Ном нэмэх";
+  const v=b||{title_mn:prefill?.title||"",title_en:"",author_mn:prefill?.author||"",author_en:"",genre:"fiction",price:5000,copies:1,color:"#7a1f2b",light:false,cover_url:null};
+  $("tmn").value=v.title_mn;$("ten").value=v.title_en;$("amn").value=v.author_mn;$("aen").value=v.author_en;
+  $("gen").value=v.genre;$("pr").value=v.price;$("cp").value=v.copies;$("col").value=/^#[0-9a-f]{6}$/i.test(v.color)?v.color:"#7a1f2b";$("lt").checked=!!v.light;
+  coverUrl=v.cover_url||null;coverCanvas=null;$("cf").value="";showCover();
+  $("berr").textContent="";$("bookForm").hidden=false;$("bookForm").scrollIntoView({behavior:"smooth",block:"start"});$("tmn").focus({preventScroll:true});
+}
+function showTab(name){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
+  ["orders","books","rentals","requests"].forEach(n=>$("tab-"+n).hidden=n!==name);
+}
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const k=Math.min(1,480/img.width,720/img.height);const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Зургийг уншиж чадсангүй"))};
+    img.src=url;
+  });
+}
+async function handover(o){
+  for(const i of (Array.isArray(o.items)?o.items:[])){
+    if(i.waitlist||!books.some(b=>b.id===i.book_id))continue;
+    await DB.addRental({book_id:i.book_id,due_date:DB.plusDays((+i.weeks||1)*7),note:`${o.code} · ${o.name} ${o.phone}`});
+  }
+  await DB.setOrderStatus(o.id,"handed");
+}
+
+$("of").addEventListener("change",renderOrders);
+$("reload").addEventListener("click",()=>{say("");refresh()});
+$("bq").addEventListener("input",renderBooks);
+$("addBook").addEventListener("click",()=>openBookForm(null));
+$("cancelBook").addEventListener("click",()=>{$("bookForm").hidden=true});
+$("cancelRent").addEventListener("click",()=>{$("rentForm").hidden=true});
+$("cf").addEventListener("change",async()=>{const f=$("cf").files[0];if(!f)return;try{coverCanvas=await shrink(f);showCover()}catch(x){$("berr").textContent=x.message}});
+$("covDel").addEventListener("click",()=>{coverUrl=null;coverCanvas=null;$("cf").value="";showCover()});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+$("bookForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const b={id:editId,title_mn:$("tmn").value.trim(),title_en:$("ten").value.trim(),author_mn:$("amn").value.trim(),author_en:$("aen").value.trim(),genre:$("gen").value,price:Math.round(+$("pr").value),copies:Math.round(+$("cp").value),color:$("col").value,light:$("lt").checked,cover_url:coverUrl};
+  const err=!b.title_mn?"Монгол нэрээ оруулна уу.":!(b.price>0&&b.price<=5000)?"Үнэ ₮1–₮5,000 хооронд байна.":!(b.copies>=0)?"Хувийн тоо 0 эсвэл түүнээс их байна.":"";
+  if(err){$("berr").textContent=err;return}
+  const btn=$("saveBook");btn.disabled=true;btn.textContent="Хадгалж байна…";
+  try{
+    if(coverCanvas)b.cover_url=await DB.uploadCover(coverCanvas);
+    await DB.saveBook(b);$("bookForm").hidden=true;say(editId?"Ном шинэчлэгдлээ.":"Ном нэмэгдлээ.");await refresh();
+  }catch(x){$("berr").textContent="Хадгалж чадсангүй: "+(x.message||x)}
+  btn.disabled=false;btn.textContent="Хадгалах";
+});
+$("rentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const due=$("rdue").value;
+  if(!due){$("rerr").textContent="Буцаах огноогоо сонгоно уу.";return}
+  try{await DB.addRental({book_id:rentId,due_date:due,note:$("rnote").value.trim()});$("rentForm").hidden=true;say("Түрээслүүлсэн гэж тэмдэглэлээ.");await refresh()}catch(x){$("rerr").textContent="Хадгалж чадсангүй: "+(x.message||x)}
+});
+$("appView").addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t||t.disabled)return;
+  const d=t.dataset;
+  try{
+    if(d.edit){openBookForm(books.find(b=>b.id===+d.edit))}
+    else if(d.rent){rentId=+d.rent;const b=books.find(x=>x.id===rentId);$("bookForm").hidden=true;$("rfTitle").textContent="Түрээслүүлсэн: "+b.title_mn;$("rdue").value=DB.plusDays(7);$("rdue").min=today();$("rnote").value="";$("rerr").textContent="";$("rentForm").hidden=false;$("rentForm").scrollIntoView({behavior:"smooth",block:"start"})}
+    else if(d.del){const id=+d.del;if(armed!==id){armed=id;renderBooks();setTimeout(()=>{if(armed===id){armed=null;renderBooks()}},4000);return}armed=null;await DB.deleteBook(id);say("Ном устгагдлаа.");await refresh()}
+    else if(d.ret){await DB.returnRental(+d.ret);say("Буцааж өгсөн гэж тэмдэглэлээ.");await refresh()}
+    else if(d.delreq){await DB.deleteRequest(+d.delreq);await refresh()}
+    else if(d.addreq){const r=requests.find(x=>x.id===+d.addreq);showTab("books");openBookForm(null,r)}
+    else if(d.paid){t.disabled=true;await DB.setOrderStatus(+d.paid,"paid");say("Төлбөр орсон гэж тэмдэглэлээ.");await refresh()}
+    else if(d.hand){t.disabled=true;await handover(orders.find(o=>o.id===+d.hand));say("Хүлээлгэж өглөө. Номууд түрээсэнд бүртгэгдлээ.");await refresh()}
+    else if(d.cancel){const k="c"+d.cancel;if(armed!==k){armed=k;renderOrders();setTimeout(()=>{if(armed===k){armed=null;renderOrders()}},4000);return}armed=null;await DB.setOrderStatus(+d.cancel,"cancelled");say("Захиалга цуцлагдлаа.");await refresh()}
+  }catch(x){say("Алдаа: "+(x.message||x),true);refresh()}
+});
+$("reset").addEventListener("click",()=>{DB.resetDemo();say("Жишээ өгөгдөл сэргээгдлээ.");refresh()});
+
+async function start(){
+  $("demo").hidden=DB.live;
+  let s=null;
+  if(DB.live){try{s=await DB.session()}catch(e){$("lerr").textContent="Supabase-д холбогдож чадсангүй: "+(e.message||e)}}
+  const authed=DB.live?!!s:(demoIn||ss.get());
+  $("loginView").hidden=authed;$("appView").hidden=!authed;$("logout").hidden=!authed;
+  if(!DB.live){$("liveFields").hidden=true;$("loginNote").textContent="Демо горим — нууц үг шаардлагагүй.";$("loginBtn").textContent="Демо горимоор нэвтрэх"}
+  if(authed)refresh();
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("lerr").textContent="";
+  if(!DB.live){demoIn=true;ss.set(true);return start()}
+  try{await DB.signIn($("em").value.trim(),$("pw").value);start()}catch(x){$("lerr").textContent="Имэйл эсвэл нууц үг буруу байна."}
+});
+$("logout").addEventListener("click",async()=>{demoIn=false;ss.set(false);await DB.signOut();start()});
+start();
+}
+</script>
+</body>
+</html>
