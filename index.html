@@ -321,7 +321,7 @@ footTag:"Ном түрээсийн үйлчилгээ, Улаанбаатар",c
 bagT:"Түрээсийн сагс",formT:"Хүлээн авах мэдээлэл",doneT:"Захиалга хүлээн авлаа",empty:"Сагс хоосон байна.<br>Тавиураас ном нэмж эхлээрэй.",planRow:p=>`${p} багц`,planSub:"Сар бүр, эхний хүргэлтээс эхэлнэ",rm:"Хасах",
 periods:{1:"1 долоо хоног",2:"2 долоо хоног",3:"3 долоо хоног",4:"4 долоо хоног"},dueL:"Буцаах:",waitNote:"Хүлээлэг — ном буцаж ирэхэд бид мессеж бичнэ",
 rentL:"Түрээс",depL:"Буцаан олгох барьцаа",delL:"Хүргэлт",free:"Үнэгүй",totL:"Нийт төлөх дүн",mo:"/сар",more:k=>`Дахиад ${k} ном нэмбэл хүргэлт үнэгүй.`,cont:"Үргэлжлүүлэх",
-fn:"Нэр",fp:"Утас",fpPh:"8 оронтой",how:"Номоо яаж авах вэ?",mD:"Хүргэлт (хотын төв)",mP:"Цэгээс авах",fd:"Дүүрэг",fa:"Хаана авах боломжтой вэ?",faPh:"Ажлын газар, байр, эсвэл хотын төвд уулзах газар",fpt:"Авах цэг",fday:"Өдөр",ftime:"Цаг",addMore:"Өөр ном нэмэх",callNote:"Бид тантай утсаар холбогдож цагаа тохирно.",detailsH:"Таны мэдээлэл",whereL:"Хаанаас авах вэ?",weeksL:"долоо хоног",orderBtn:"Захиалах",
+fn:"Нэр",fp:"Утас",fpPh:"8 оронтой",how:"Номоо яаж авах вэ?",mD:"Хүргэлт (хотын төв)",mP:"Цэгээс авах",fd:"Дүүрэг",fa:"Хаана авах боломжтой вэ?",faPh:"Ажлын газар, байр, эсвэл хотын төвд уулзах газар",fpt:"Авах цэг",fday:"Өдөр",ftime:"Цаг",addMore:"Өөр ном нэмэх",detailsH:"Таны мэдээлэл",whereL:"Хаанаас авах вэ?",weeksL:"долоо хоног",orderBtn:"Захиалах",
 dayS:s=>{const [y,m,d]=s.split("-").map(Number);if(s===DB.plusDays(1))return "Маргааш";return `${["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"][new Date(y,m-1,d).getDay()]} ${m}/${d}`},slotL:"Авах цаг",
 outer:"Бид тантай холбогдож хотын төвд уулзах цагаа тохирно.",
 e1:"Нэрээ оруулна уу.",e2:"8 оронтой утасны дугаар оруулна уу.",e3:"Номоо хаана авахаа бичнэ үү.",place:"Захиалга баталгаажуулах",back:"Сагс руу буцах",
@@ -355,7 +355,7 @@ footTag:"Book rental, Ulaanbaatar",chatFb:"Chat via FB Messenger",fbPage:"Facebo
 bagT:"Rental bag",formT:"How you'll get the books",doneT:"Order received",empty:"Your bag is empty.<br>Add a book from the shelf to start.",planRow:p=>`${p} plan`,planSub:"Monthly, starts with the first delivery",rm:"Remove",
 periods:{1:"1 week",2:"2 weeks",3:"3 weeks",4:"4 weeks"},dueL:"Due back",waitNote:"Waitlist — we'll message you when a copy returns",
 rentL:"Rental",depL:"Refundable deposit",delL:"Delivery",free:"Free",totL:"Total to pay",mo:"/mo",more:k=>`Add ${k} more book${k>1?"s":""} for free delivery.`,cont:"Continue",
-fn:"Name",fp:"Phone",fpPh:"8 digits",how:"How do you want the books?",mD:"Delivery (city centre)",mP:"Pickup point",fd:"District",fa:"Where can you collect them?",faPh:"Workplace, building, or a meeting place in the centre",fpt:"Pickup point",fday:"Day",ftime:"Time",addMore:"Add another book",callNote:"We'll call you to agree on the time.",detailsH:"Your details",whereL:"Where will you collect?",weeksL:"weeks",orderBtn:"Place order",
+fn:"Name",fp:"Phone",fpPh:"8 digits",how:"How do you want the books?",mD:"Delivery (city centre)",mP:"Pickup point",fd:"District",fa:"Where can you collect them?",faPh:"Workplace, building, or a meeting place in the centre",fpt:"Pickup point",fday:"Day",ftime:"Time",addMore:"Add another book",detailsH:"Your details",whereL:"Where will you collect?",weeksL:"weeks",orderBtn:"Place order",
 dayS:s=>{const [y,m,d]=s.split("-").map(Number);if(s===DB.plusDays(1))return "Tomorrow";return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})},slotL:"Pickup time",
 outer:"We'll contact you to arrange a time to meet in the city centre.",
 e1:"Please enter your name.",e2:"Please enter an 8-digit phone number.",e3:"Please tell us where you can collect the books.",place:"Confirm order",back:"Back to bag",
@@ -381,7 +381,7 @@ let lang=store.get("bn-lang","mn");if(!T[lang])lang="mn";
 let BOOKS=[],loaded=false,loadFailed=false;
 let bag=store.get("bn-bag",[]),genre="all",step="bag",plan=null;
 let form=store.get("bn-form2",{m:"p",fd:"0",pt:"0"}),lastOrder=null;
-const PD=CFG.PICKUP_DAYS||{from:1,to:7};
+const TIMES=CFG.PICKUP_TIMES||["10:00","14:00","18:00"],PD=CFG.PICKUP_DAYS||{from:1,to:7};
 const slotDays=()=>{const a=[];for(let i=PD.from;i<=PD.to;i++)a.push(DB.plusDays(i));return a};
 const L=k=>T[lang][k];
 const ti=b=>lang==="mn"?b.title_mn:(b.title_en||b.title_mn);
@@ -478,6 +478,7 @@ function renderBag(){
   if(!t.items.length&&!plan){body.innerHTML=`<div class="empty" style="margin-top:20px">${L("empty")}</div>`;renderSum();return}
   const days=slotDays();
   if(!days.includes(form.pd))form.pd=days[0];
+  if(!TIMES.includes(form.ptime))form.ptime=TIMES[0];
   if(!PTS[+form.pt])form.pt="0";
   const cur=form.m==="d"?"d":"p"+(+form.pt||0);
   const where=[...PTS.map((p,i)=>["p"+i,ptName(i)]),["d",L("mD")]];
@@ -491,20 +492,18 @@ function renderBag(){
       <div><label for="fp">${L("fp")}</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel" placeholder="${L("fpPh")}" value="${esc(form.fp)}"></div></div>
       <label>${L("whereL")}</label>
       <div class="chips2" role="group" aria-label="${esc(L("whereL"))}">${where.map(([v,n])=>`<button type="button" class="chip2" data-where="${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join("")}</div>
-      ${form.m!=="d"&&ptAddr(+form.pt)?`<p class="note" style="margin:6px 0 0">${esc(ptAddr(+form.pt))}</p>`:""}
-      <label>${L("fday")}</label><div class="chips2" role="group" aria-label="${esc(L("fday"))}">${days.map(d=>`<button type="button" class="chip2" data-day="${d}" aria-pressed="${d===form.pd}">${esc(L("dayS")(d))}</button>`).join("")}</div>
-      <p class="hint">${L("callNote")}</p>
       ${form.m==="d"?`<label for="fd">${L("fd")}</label><select id="fd">${L("districts").map((d,i)=>`<option value="${i}"${+form.fd===i?" selected":""}>${d}</option>`).join("")}</select>
         <div class="hint" id="outerNote" ${OUTER.includes(+form.fd)?"":"hidden"}>${L("outer")}</div>
         <label for="fa">${L("fa")}</label><textarea id="fa" rows="2" placeholder="${L("faPh")}">${esc(form.fa)}</textarea>`
-      :""}
+      :`${ptAddr(+form.pt)?`<p class="note" style="margin:6px 0 0">${esc(ptAddr(+form.pt))}</p>`:""}
+        <label>${L("fday")}</label><div class="chips2" role="group" aria-label="${esc(L("fday"))}">${days.map(d=>`<button type="button" class="chip2" data-day="${d}" aria-pressed="${d===form.pd}">${esc(L("dayS")(d))}</button>`).join("")}</div>
+        <label>${L("ftime")}</label><div class="chips2" role="group" aria-label="${esc(L("ftime"))}">${TIMES.map(x=>`<button type="button" class="chip2" data-time="${esc(x)}" aria-pressed="${x===form.ptime}">${esc(x)}</button>`).join("")}</div>`}
       <div class="err" id="ferr" role="alert"></div></form>`;
   renderSum();
 }
 function orderText(t,code){
   const lines=t.items.map(i=>i.b.avail?`• ${ti(i.b)} — ${L("periods")[i.w]} (${L("oDue")} ${L("date")(dueISO(i.w))}) ${fmt(i.cost)}`:`• ${ti(i.b)} — ${L("oWait")}`);
-  const day=form.pd?` — ${L("dayL")(form.pd)}`:"";
-  const where=form.m!=="d"?`${L("mP")}: ${ptName(+form.pt)}${day}`:`${L("mD")}: ${L("districts")[+form.fd||0]}${form.fa?", "+form.fa:""}${day}`;
+  const where=form.m==="p"?`${L("mP")}: ${ptName(+form.pt)} — ${form.pd?L("dayL")(form.pd):""} ${form.ptime||""}`:`${L("mD")}: ${L("districts")[+form.fd||0]}${form.fa?", "+form.fa:""}`;
   return `${L("oHead")} ${code||""}\n${plan?`${L("oPlan")}: ${L(plan)}\n`:""}${lines.join("\n")}\n${L("totL")}: ${fmt(t.total)}\n\n${L("fn")}: ${form.fn}\n${L("fp")}: ${form.fp}\n${where}`;
 }
 function openBag(){document.body.classList.add("open");$("drawer").setAttribute("aria-hidden","false");renderBag();setTimeout(()=>$("closeBag").focus(),50)}
@@ -536,6 +535,7 @@ $("drawer").addEventListener("click",async e=>{
   if(d.w){syncForm();bag.find(x=>x.id===+d.w).w=+d.v;renderBag();return}
   if(d.where){syncForm();if(d.where==="d")form.m="d";else{form.m="p";form.pt=d.where.slice(1)}store.set("bn-form2",form);renderBag();return}
   if(d.day){syncForm();form.pd=d.day;store.set("bn-form2",form);renderBag();return}
+  if(d.time){syncForm();form.ptime=d.time;store.set("bn-form2",form);renderBag();return}
   if(t.id==="addMore"){closeBag();$("books").scrollIntoView({behavior:"smooth"});return}
   if(d.rm){syncForm();bag=bag.filter(x=>x.id!==+d.rm);renderBag();renderGrid()}
   else if(t.hasAttribute("data-plan-rm")){syncForm();plan=null;renderBag()}
@@ -551,7 +551,7 @@ $("drawer").addEventListener("click",async e=>{
     const tt=totals(),code="BN-"+Math.random().toString(36).slice(2,7).toUpperCase();
     const o={code,name:form.fn,phone:form.fp,method:form.m==="d"?"d":"p",
       district:form.m==="d"?L("districts")[+form.fd||0]:null,place:form.m==="d"?form.fa:null,
-      pickup_point:form.m!=="d"?ptName(+form.pt):null,pickup_day:form.pd||null,pickup_time:null,
+      pickup_point:form.m!=="d"?ptName(+form.pt):null,pickup_day:form.m!=="d"?form.pd:null,pickup_time:form.m!=="d"?form.ptime:null,
       plan,items:tt.items.map(i=>({book_id:i.b.id,title:i.b.title_mn,weeks:i.b.avail?i.w:0,cost:i.cost,waitlist:!i.b.avail})),total:tt.total,lang};
     t.textContent=L("saving");
     let ok=true;try{await DB.addOrder(o)}catch(x){ok=false;console.error(x)}
