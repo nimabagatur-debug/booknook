@@ -241,11 +241,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 footer{background:var(--ox);color:#f6dfe1}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer b{font-family:Lora,serif;font-weight:600;font-size:24px;color:#fff;display:block}
-footer a{color:#f0d3d6}
+footer a{color:#fff}.contact a{display:inline-block;min-height:32px;padding-block:4px}.contact #cMsg,.contact #cFb{display:block;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fbm{background:#0866ff;margin-top:10px;width:100%}
 </style>
 <footer class="band"><div class="wrap">
   <div><b>Номын тавиур · BookNook</b><span data-t="footTag"></span></div>
-  <div><span data-t="phone"></span>: <span id="cPhone"></span><br>Messenger: <span id="cMsg"></span><br><span data-t="hours"></span></div>
+  <div class="contact"><span data-t="phone"></span>: <a id="cPhone"></a><a id="cMsg" target="_blank" rel="noopener"></a><a id="cFb" target="_blank" rel="noopener"></a><span data-t="hours"></span></div>
   <div class="note" style="color:#f0d3d6;align-self:end">© 2026 BookNook</div>
 </div></footer>
 
@@ -299,14 +300,14 @@ reqH:"Хайсан ном алга уу?",reqP:"Унших гэсэн номын
 rE1:"Номын нэрээ оруулна уу.",rE2:"Холбогдох 8 оронтой утасны дугаараа оруулна уу.",rThanks:"Баярлалаа! Номыг олж ирвэл бид танд мэдэгдэнэ.",rCopyP:"Доорх хүсэлтийг хуулж Messenger-ээр бидэнд илгээгээрэй.",rHead:"Номын хүсэлт",
 ptH:"Авах цэгүүд",ptP:"Захиалгаа хотын төвийн дараах цэгүүдийн аль нэгээс авах боломжтой.",
 plansH:"Байнга уншдаг уу? Багц аваарай.",plansP:"Ганц нэг ном уншихад нэг номын төлбөр хангалттай. Сарын багцад номын төлбөр, барьцаа байхгүй.",
-p0:"Нэг номоор",upTo:"₮5,000 хүртэл",perBookWk:"/ ном / 7 хоног",p0a:"Хүссэн номоо хүссэн үедээ",p0b:"Ном бүрт ₮10,000 буцаан олгох барьцаа",p0c:"Хүргэлт үнэгүй — хотын төв эсвэл авах цэгт",
+p0:"Нэг номоор",upTo:"₮5,000 хүртэл",perBookWk:"/ ном / 7 хоног",p0a:"Хүссэн номоо хүссэн үедээ",p0b:"Ном бүрт {dep} буцаан олгох барьцаа",p0c:"Хүргэлт үнэгүй — хотын төв эсвэл авах цэгт",
 Reader:"Уншигч",Family:"Гэр бүл",perMo:"/ сар",p1a:"Гэртээ нэг дор 2 ном",p1b:"Хязгааргүй солилт",p1c:"Барьцаа шаардлагагүй",p1btn:"Уншигч сонгох",p2a:"Гэртээ нэг дор 5 ном",p2b:"Хүүхдийн номууд багтсан",p2btn:"Гэр бүл сонгох",planNote:"Багцын үнэ жишээ — өөрийн үнээ тавиарай.",
 faqH:"Түгээмэл асуулт",q1:"Номоо хоцорч буцаавал яах вэ?",a1:"Хугацаа хэтэрвэл дахин долоо хоногийн төлбөр нэмэгдэнэ.",
 q2:"Ном гэмтвэл яах вэ?",a2:"Энгийн элэгдэл асуудалгүй. Хуудас урагдсан, норсон эсвэл ном алдсан тохиолдолд барьцааг суутгана; барьцаа хүрэхгүй бол номын үнийг төлнө.",
 q3:"Яаж төлөх вэ?",a3:"Захиалгаа вебээр өгөөд QPay эсвэл дансаар төлнө. Номыг буцааж авахад барьцааг буцаан олгоно.",
 q4:"Хаана хүргэдэг вэ?",a4:"Улаанбаатар хотын төвд, захиалгыг 72 цагийн дотор хүргэнэ. Хэрэв та хотын захаар амьдардаг бол хотын төвд цаг тохирч уулзан номыг тань хүлээлгэж өгнө.",
 q5:"Ном хандивлах эсвэл зарах боломжтой юу?",a5:"Тийм — номын нэр, зургийг бидэнд илгээгээрэй. Хандивлагчид Уншигч багц нэг сар үнэгүй.",
-footTag:"Ном түрээсийн үйлчилгээ, Улаанбаатар",phone:"Утас",hours:"Өдөр бүр 10:00–20:00",admin:"Админ",
+footTag:"Ном түрээсийн үйлчилгээ, Улаанбаатар",chatFb:"FB Messenger-ээр чатлах",fbPage:"Facebook хуудас",phone:"Утас",hours:"Өдөр бүр 10:00–20:00",admin:"Админ",
 bagT:"Түрээсийн сагс",formT:"Хүлээн авах мэдээлэл",doneT:"Захиалга хүлээн авлаа",empty:"Сагс хоосон байна.<br>Тавиураас ном нэмж эхлээрэй.",planRow:p=>`${p} багц`,planSub:"Сар бүр, эхний хүргэлтээс эхэлнэ",rm:"Хасах",
 periods:{1:"1 долоо хоног",2:"2 долоо хоног",3:"3 долоо хоног",4:"4 долоо хоног"},dueL:"Буцаах:",waitNote:"Хүлээлэг — ном буцаж ирэхэд бид мессеж бичнэ",
 rentL:"Түрээс",depL:"Буцаан олгох барьцаа",delL:"Хүргэлт",free:"Үнэгүй",totL:"Нийт төлөх дүн",mo:"/сар",more:k=>`Дахиад ${k} ном нэмбэл хүргэлт үнэгүй.`,cont:"Үргэлжлүүлэх",
@@ -332,14 +333,14 @@ reqH:"Can't find your book?",reqP:"Leave us the title you want to read. We'll le
 rE1:"Please enter the book title.",rE2:"Please enter an 8-digit phone number so we can reach you.",rThanks:"Thank you! We'll let you know when we get the book.",rCopyP:"Copy the request below and send it to us on Messenger.",rHead:"Book request",
 ptH:"Pickup points",ptP:"Collect your order from any of these points in the city centre.",
 plansH:"Read often? Take a plan.",plansP:"Pay-per-book is fine for one-off reads. Monthly plans skip the per-book fee and the deposit.",
-p0:"Pay per book",upTo:"up to ₮5,000",perBookWk:"/ book / week",p0a:"Any title, any time",p0b:"₮30,000 refundable deposit per book",p0c:"Free delivery — city centre or pickup point",
+p0:"Pay per book",upTo:"up to ₮5,000",perBookWk:"/ book / week",p0a:"Any title, any time",p0b:"{dep} refundable deposit per book",p0c:"Free delivery — city centre or pickup point",
 Reader:"Reader",Family:"Family",perMo:"/ month",p1a:"2 books at home at a time",p1b:"Unlimited swaps",p1c:"No deposit",p1btn:"Choose Reader",p2a:"5 books at home at a time",p2b:"Kids' books included",p2btn:"Choose Family",planNote:"Plan prices are placeholders — set your own.",
 faqH:"Questions",q1:"What if I return a book late?",a1:"If the due date passes, another week's rent is added.",
 q2:"What if a book gets damaged?",a2:"Normal wear is fine. For torn pages, water damage or a lost book we keep the deposit; if the deposit doesn't cover it, we ask for the cover price.",
 q3:"How do I pay?",a3:"Place your order on the website and pay by QPay or bank transfer. The deposit is refunded when we collect the book.",
 q4:"Where do you deliver?",a4:"In central Ulaanbaatar — orders are delivered within 72 hours. If you live on the outskirts, we'll arrange a time to meet you in the city centre and hand over your books.",
 q5:"Can I donate or sell books to you?",a5:"Yes — send us the titles and photos. Donors get a free month of the Reader plan.",
-footTag:"Book rental, Ulaanbaatar",phone:"Phone",hours:"Open daily 10:00–20:00",admin:"Admin",
+footTag:"Book rental, Ulaanbaatar",chatFb:"Chat via FB Messenger",fbPage:"Facebook page",phone:"Phone",hours:"Open daily 10:00–20:00",admin:"Admin",
 bagT:"Rental bag",formT:"How you'll get the books",doneT:"Order received",empty:"Your bag is empty.<br>Add a book from the shelf to start.",planRow:p=>`${p} plan`,planSub:"Monthly, starts with the first delivery",rm:"Remove",
 periods:{1:"1 week",2:"2 weeks",3:"3 weeks",4:"4 weeks"},dueL:"Due back",waitNote:"Waitlist — we'll message you when a copy returns",
 rentL:"Rental",depL:"Refundable deposit",delL:"Delivery",free:"Free",totL:"Total to pay",mo:"/mo",more:k=>`Add ${k} more book${k>1?"s":""} for free delivery.`,cont:"Continue",
@@ -355,7 +356,10 @@ districts:["Bayangol","Bayanzürkh","Chingeltei","Khan-Uul","Songinokhairkhan","
 date:s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}}
 };
 const OUTER=[4,6,7,8];
-const MULT={1:1,2:1.8,3:2.5,4:3},PLANP={Reader:25000,Family:45000},DEPOSIT=30000;
+const MULT={1:1,2:1.8,3:2.5,4:3},PLANP={Reader:25000,Family:45000},DEPOSIT=+CFG.DEPOSIT||30000;
+const url=u=>!u?"":/^https?:\/\//.test(u)?u:"https://"+u;
+const MSG=url(CFG.MESSENGER),FB=url(CFG.FACEBOOK);
+const chatBtn=()=>MSG?`<a class="btn fbm" href="${esc(MSG)}" target="_blank" rel="noopener">${L("chatFb")}</a>`:"";
 const fmt=n=>"₮"+Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -377,9 +381,10 @@ const ptAddr=i=>{const p=PTS[i]||{};return lang==="mn"?p.addr_mn:p.addr_en};
 function applyLang(){
   document.documentElement.lang=lang;
   document.title=lang==="mn"?"Номын тавиур · BookNook":"BookNook · Номын тавиур";
-  document.querySelectorAll("[data-t]").forEach(el=>{el.textContent=L(el.dataset.t)});
+  document.querySelectorAll("[data-t]").forEach(el=>{const v=L(el.dataset.t);el.textContent=typeof v==="string"?v.replace("{dep}",fmt(DEPOSIT)):v});
   document.querySelectorAll("[data-tp]").forEach(el=>{el.placeholder=L(el.dataset.tp);el.setAttribute("aria-label",L(el.dataset.tp))});
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  setContact();
   $("catNote").textContent=DB.live?"":L("demoNote");
   $("ptGrid").innerHTML=PTS.map((p,i)=>`<div class="pt">${PIN}<div><h3>${esc(ptName(i))}</h3>${ptAddr(i)?`<p>${esc(ptAddr(i))}</p>`:""}${p.hours?`<p>${esc(p.hours)}</p>`:""}</div></div>`).join("");
   renderChips();renderGrid();renderBag();
@@ -471,7 +476,7 @@ function renderBag(){
         <p class="note" style="margin:8px 0 0">${L("qpay")}</p></div>
       <p>${L("afterPay")}</p>
       ${o.ok?"":`<p class="err">${L("saveFail")}</p><pre id="otext">${esc(o.text)}</pre>`}
-      <p class="note">Messenger: ${esc(CFG.MESSENGER)} · ${L("phone")}: ${esc(CFG.PHONE)}</p></div>`;
+      ${chatBtn()}<p class="note">${L("phone")}: ${esc(CFG.PHONE)}</p></div>`;
   }
   renderSum();
 }
@@ -543,7 +548,11 @@ $("reqForm").addEventListener("submit",async e=>{
   $("rt").value="";$("ra").value="";
 });
 $("rDone").addEventListener("click",e=>{if(e.target.id==="rcopy")navigator.clipboard.writeText($("rtext").textContent).then(()=>{e.target.textContent=L("copied")},()=>{e.target.textContent=L("copyFail")})});
-$("cPhone").textContent=CFG.PHONE||"";$("cMsg").textContent=CFG.MESSENGER||"";
+function setContact(){
+  const ph=CFG.PHONE||"";$("cPhone").textContent=ph;if(/\d{6}/.test(ph))$("cPhone").href="tel:"+ph.replace(/[^\d+]/g,"");
+  $("cMsg").hidden=!MSG;if(MSG){$("cMsg").href=MSG;$("cMsg").textContent=L("chatFb")}
+  $("cFb").hidden=!FB;if(FB){$("cFb").href=FB;$("cFb").textContent=L("fbPage")}
+}
 applyLang();loadBooks();
 }
 </script>

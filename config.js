@@ -7,7 +7,11 @@ window.BN_CONFIG = {
 
 
   PHONE: "+976 99306675",
-  MESSENGER: "m.me/61597272361237",
+  MESSENGER: "https://m.me/61597272361237",
+  FACEBOOK: "https://www.facebook.com/profile.php?id=61597272361237",
+
+  // Refundable deposit per book (₮)
+  DEPOSIT: 30000,
 
   // Shown on the last checkout step
   BANK: { name_mn: "Хаан банк", name_en: "Khan Bank", account: "5251544970", holder: "Бадмаараг" },
