@@ -60,7 +60,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .hero{background:var(--ox);color:#fff;padding-top:clamp(20px,3vw,48px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(34px,5vw,54px)}
+.hero h1{font-size:clamp(32px,3.8vw,54px)}.hero h1 span{display:block}
+html[lang=mn] .hero h1{font-size:clamp(26px,2.8vw,42px)}
+@media(min-width:1000px){.hero h1 span{white-space:nowrap}}
 .hero p{font-size:17px;max-width:48ch;color:#f6dfe1;margin:18px 0 24px}
 .hero .acts{display:flex;gap:12px;flex-wrap:wrap}
 .hl{background:#f2c14e;color:#5c1520;font-weight:800;font-size:1.12em;padding:1px 8px;border-radius:6px;white-space:nowrap}
@@ -71,7 +73,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <section class="hero band" id="home"><div class="wrap">
   <div>
-    <h1 data-t="heroH"></h1>
+    <h1 id="heroH"></h1>
     <p data-th="heroP"></p>
     <div class="acts"><a class="btn" href="#books" data-t="browse"></a><a class="btn ghost" href="#plans" data-t="seePlans"></a></div>
     <div class="facts"><div><b data-t="f1b"></b><span data-t="f1"></span></div><div><b data-t="f2b"></b><span data-t="f2"></span></div><div><b data-t="f3b"></b><span data-t="f3"></span></div></div>
@@ -291,7 +293,7 @@ const CFG=window.BN_CONFIG||{};
 const PTS=CFG.PICKUP_POINTS||[];
 const T={
 mn:{brand:"Номын тавиур",brand2:"BookNook · ном түрээс",navBooks:"Номууд",navHow:"Хэрхэн ажилладаг",navPts:"Авах цэг",navPlans:"Багц",navFaq:"Асуулт",bag:"Сагс",
-heroH:"Номоо түрээслээд унш. Тавиураа чөлөөтэй үлдээ.",heroP:"Улаанбаатар хотод номыг долоо болон түүнээс дээш хоногоор түрээслээрэй. Онлайнаар сонгоход бид танд *үнэгүй* хүргэж өгнө. Уншиж дуусаад буцааж өгөөд, дараагийн номоо сонгоод уншаарай.",
+heroH:"Номоо түрээслээд унш.\nТавиураа чөлөөтэй үлдээ.",heroP:"Улаанбаатар хотод номыг долоо болон түүнээс дээш хоногоор түрээслээрэй. Онлайнаар сонгоход бид танд *үнэгүй* хүргэж өгнө. Уншиж дуусаад буцааж өгөөд, дараагийн номоо сонгоод уншаарай.",
 browse:"Ном үзэх",seePlans:"Багц харах",f1b:"₮5,000 хүртэл",f1:"нэг ном, 7 хоногт",f2b:"7 хоногоос",f2:"түрээсийн хугацаа",f3b:"72 цагт",f3:"хотын төвд хүргэлт",svgDue:"БУЦААХ ӨДӨР",svgRet:"БУЦААСАН",
 howH:"Түрээс хэрхэн ажилладаг вэ",s1h:"Номоо сонго",s1:"Ном болон түрээсийн хугацаагаа сонгоно — нэгээс дөрвөн долоо хоног.",s2h:"Бид хүргэнэ",s2:"Захиалгыг 72 цагийн дотор хотын төвд хүргэнэ. Та хаана авах боломжтой мэдээллээ үлдээгээрэй.",s3h:"Тайван унш",s3:"Хугацаа сунгах бол буцаах өдрөөс өмнө бидэнд мессеж бичээрэй.",s4h:"Буцаа эсвэл соль",s4:"Бид номыг буцааж аваад барьцааг буцаан олгоно, эсвэл дараагийн номыг тань тэр дор нь авчирна.",
 catH:"Тавиур дээрх номууд",demoNote:"Жишээ каталог — админ хуудаснаас өөрийн номоо нэмээрэй.",search:"Номын нэр эсвэл зохиолчоор хайх",sPop:"Их түрээслэгдсэн",sAz:"Нэрээр А–Я",sLow:"Үнэ: багаас их",sAvail:"Байгаа нь эхэнд",
@@ -324,7 +326,7 @@ oHead:"Номын тавиур — түрээсийн захиалга",oPlan:"�
 districts:["Баянгол","Баянзүрх","Чингэлтэй","Хан-Уул","Сонгинохайрхан","Сүхбаатар","Налайх","Багануур","Багахангай"],
 date:s=>{const [y,m,d]=s.split("-").map(Number);return `${y} оны ${m}-р сарын ${d}`}},
 en:{brand:"BookNook",brand2:"Номын тавиур · book rental",navBooks:"Books",navHow:"How it works",navPts:"Pickup",navPlans:"Plans",navFaq:"FAQ",bag:"Bag",
-heroH:"Borrow the book. Keep the shelf space.",heroP:"Rent books in Ulaanbaatar for a week or longer. Choose online and we'll deliver them to you *for free*. When you've finished, return them and pick your next book.",
+heroH:"Borrow the book.\nKeep the shelf space.",heroP:"Rent books in Ulaanbaatar for a week or longer. Choose online and we'll deliver them to you *for free*. When you've finished, return them and pick your next book.",
 browse:"Browse books",seePlans:"See plans",f1b:"up to ₮5,000",f1:"per book, per week",f2b:"1 week+",f2:"rental periods",f3b:"72 hours",f3:"delivery in the city centre",svgDue:"DATE DUE",svgRet:"RETURNED",
 howH:"How renting works",s1h:"Pick your books",s1:"Choose titles and a rental period — one to four weeks.",s2h:"We deliver",s2:"We deliver to the city centre within 72 hours. Tell us where you can collect your books.",s3h:"Read at your pace",s3:"Need more time? Message us before the due date to extend.",s4h:"Return or swap",s4:"We collect the books and refund your deposit, or bring the next ones in the same trip.",
 catH:"Books on the shelf",demoNote:"Sample catalog — add your own books from the admin page.",search:"Search title or author",sPop:"Most rented",sAz:"Title A–Z",sLow:"Price: low to high",sAvail:"Available first",
@@ -385,6 +387,7 @@ function applyLang(){
   document.documentElement.lang=lang;
   document.title=lang==="mn"?"Номын тавиур · BookNook":"BookNook · Номын тавиур";
   document.querySelectorAll("[data-t]").forEach(el=>{const v=L(el.dataset.t);el.textContent=typeof v==="string"?v.replace("{dep}",fmt(DEPOSIT)):v});
+  $("heroH").innerHTML=L("heroH").split("\n").map(x=>`<span>${esc(x)}</span>`).join("");
   document.querySelectorAll("[data-th]").forEach(el=>{el.innerHTML=esc(L(el.dataset.th)).replace(/\*(.+?)\*/g,'<b class="hl">$1</b>')});
   document.querySelectorAll("[data-tp]").forEach(el=>{el.placeholder=L(el.dataset.tp);el.setAttribute("aria-label",L(el.dataset.tp))});
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
