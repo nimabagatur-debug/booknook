@@ -105,20 +105,29 @@ td.n{text-align:right;white-space:nowrap}th.n{text-align:right}
 .ord ul{margin:6px 0 10px;padding-left:18px}
 .of{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
 .of b{white-space:nowrap}
+.warn{color:var(--ox);font-weight:800;font-size:14px}
+.day{margin:8px 0 26px}.day h2{font-size:24px;margin-bottom:12px}
+.slot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:12px}
+.slot h3{font-size:19px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.slot h3 span{font:700 14px Nunito,sans-serif;color:var(--soft)}
+.slot ul{margin:8px 0 0;padding-left:18px}.slot li{margin:6px 0}
+.unpaid{background:var(--ox);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800;margin-left:6px}
 @media(max-width:600px){.og{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="appView" class="wrap" hidden>
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="orders" aria-selected="true">Захиалгууд <b id="cOrd">0</b></button>
+    <button role="tab" data-tab="today" aria-selected="false">Өнөөдөр <b id="cToday">0</b></button>
     <button role="tab" data-tab="books" aria-selected="false">Номууд <b id="cBooks">0</b></button>
     <button role="tab" data-tab="rentals" aria-selected="false">Түрээсэлсэн <b id="cRent">0</b></button>
     <button role="tab" data-tab="requests" aria-selected="false">Номын хүсэлт <b id="cReq">0</b></button>
   </div>
 
   <section id="tab-orders">
-    <div class="head"><select id="of" aria-label="Захиалгын төлөв"><option value="active">Идэвхтэй (шинэ, төлсөн)</option><option value="new">Шинэ</option><option value="paid">Төлбөр орсон</option><option value="handed">Хүлээлгэж өгсөн</option><option value="cancelled">Цуцалсан</option><option value="all">Бүгд</option></select><button class="btn ghost sm" id="reload">Шинэчлэх</button></div>
+    <div class="head"><select id="of" aria-label="Захиалгын төлөв"></select><span class="note" id="lastUp"></span><button class="btn ghost sm" id="reload">Шинэчлэх</button></div>
     <div id="ordList" class="ords"></div>
   </section>
+
+  <section id="tab-today" hidden><div id="todayList"></div></section>
 
   <section id="tab-books" hidden>
     <div class="head"><input id="bq" type="search" placeholder="Ном хайх" aria-label="Ном хайх"><button class="btn" id="addBook">+ Ном нэмэх</button></div>
@@ -177,7 +186,9 @@ const dayMn=s=>{if(!s)return"";const [y,m,d]=String(s).slice(0,10).split("-").ma
 const today=()=>DB.iso(new Date());
 const ss={get(){try{return sessionStorage.getItem("bn-demo-admin")==="1"}catch(e){return false}},set(v){try{v?sessionStorage.setItem("bn-demo-admin","1"):sessionStorage.removeItem("bn-demo-admin")}catch(e){}}};
 let books=[],rentals=[],requests=[],orders=[],editId=null,rentId=null,armed=null,demoIn=false;
-let coverUrl=null,coverCanvas=null;
+let coverUrl=null,coverCanvas=null,ordFilter="all";
+const CFG=window.BN_CONFIG||{},HOLD_H=+CFG.UNPAID_CANCEL_HOURS||24;
+const active=o=>o.status==="new"||o.status==="paid";
 
 $("gen").innerHTML=Object.entries(GENRES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--ox)":""};
@@ -186,14 +197,31 @@ const thumb=b=>`<span class="sw" style="background:${esc(b.color)}">${b.cover_ur
 async function refresh(){
   try{[books,rentals,requests,orders]=await Promise.all([DB.books(),DB.rentals(),DB.requests(),DB.orders()])}
   catch(e){say("Өгөгдөл ачаалж чадсангүй: "+(e.message||e),true);return}
+  const stale=orders.filter(o=>o.status==="new"&&Date.now()-new Date(o.created_at)>HOLD_H*3600e3);
+  if(stale.length){
+    try{for(const o of stale)await DB.setOrderStatus(o.id,"cancelled");[books,orders]=await Promise.all([DB.books(),DB.orders()]);say(`${stale.length} төлөгдөөгүй захиалга ${HOLD_H} цаг өнгөрсөн тул автоматаар цуцлагдлаа.`)}
+    catch(e){say("Автомат цуцлалт амжилтгүй: "+(e.message||e),true)}
+  }
+  const d=new Date();$("lastUp").textContent=`Шинэчилсэн ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
   const nNew=orders.filter(o=>o.status==="new").length;
   $("cOrd").textContent=nNew;$("cOrd").classList.toggle("hot",nNew>0);
   $("cBooks").textContent=books.length;$("cRent").textContent=rentals.length;$("cReq").textContent=requests.length;
-  renderOrders();renderBooks();renderRentals();renderRequests();
+  renderOrders();renderToday();renderBooks();renderRentals();renderRequests();
+}
+function shortages(){
+  // walk open orders oldest first; flag books asked for beyond the copies left after rentals
+  const left={},bad=new Set();
+  for(const b of books)left[b.id]=b.copies-b.rented;
+  for(const o of [...orders].filter(active).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)))
+    for(const i of (Array.isArray(o.items)?o.items:[])){if(i.waitlist||!(i.book_id in left))continue;left[i.book_id]--;if(left[i.book_id]<0)bad.add(o.id+":"+i.book_id)}
+  return bad;
 }
 function renderOrders(){
-  const f=$("of").value;
-  const list=orders.filter(o=>f==="all"||(f==="active"?["new","paid"].includes(o.status):o.status===f));
+  const cnt=k=>orders.filter(o=>k==="all"||(k==="active"?active(o):o.status===k)).length;
+  const opts=[["all","Бүгд"],["active","Идэвхтэй (шинэ, төлсөн)"],["new","Шинэ"],["paid","Төлбөр орсон"],["handed","Хүлээлгэж өгсөн"],["cancelled","Цуцалсан"]];
+  $("of").innerHTML=opts.map(([k,v])=>`<option value="${k}"${k===ordFilter?" selected":""}>${v} (${cnt(k)})</option>`).join("");
+  const f=ordFilter,bad=shortages();
+  const list=orders.filter(o=>f==="all"||(f==="active"?active(o):o.status===f));
   $("ordList").innerHTML=!list.length?`<div class="empty">${orders.length?"Энэ төлөвт захиалга алга.":"Захиалга ирээгүй байна. Үйлчлүүлэгч сайтаар захиалга өгөхөд энд гарна."}</div>`:
   list.map(o=>{
     const items=Array.isArray(o.items)?o.items:[];
@@ -204,9 +232,25 @@ function renderOrders(){
       <div class="oh"><b>${esc(o.code)}</b><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span><span class="note">${dtt(o.created_at)}</span></div>
       <div class="og"><div><span class="note">Үйлчлүүлэгч</span>${esc(o.name)}<br>${esc(o.phone)}</div><div><span class="note">Хүлээн авах</span>${where}</div></div>
       ${o.plan?`<div><span class="note">Багц:</span> ${esc(PLANS[o.plan]||o.plan)}</div>`:""}
-      <ul>${items.map(i=>`<li>${esc(i.title)} — ${i.waitlist?"хүлээлэг":`${esc(i.weeks)} долоо хоног · ${fmt(i.cost)}`}</li>`).join("")}</ul>
+      <ul>${items.map(i=>`<li>${esc(i.title)} — ${i.waitlist?"хүлээлэг":`${esc(i.weeks)} долоо хоног · ${fmt(i.cost)}`}${bad.has(o.id+":"+i.book_id)?' <span class="warn">⚠ Хувь хүрэлцэхгүй — өөр захиалга эсвэл түрээсэнд байна</span>':""}</li>`).join("")}</ul>
       <div class="of"><b>Нийт: ${fmt(o.total)}</b><div class="rowacts">${btns}</div></div>
     </article>`}).join("");
+}
+function renderToday(){
+  const t0=today(),t1=DB.plusDays(1),open=orders.filter(active);
+  const line=o=>`<li><b>${esc(o.code)}</b>${o.status==="new"?'<span class="unpaid">Төлөөгүй</span>':""} · ${esc(o.name)} · ${esc(o.phone)}<br><span class="note">${(Array.isArray(o.items)?o.items:[]).filter(i=>!i.waitlist).map(i=>esc(i.title)).join(", ")||"—"}</span></li>`;
+  const nBooks=os=>os.reduce((n,o)=>n+(Array.isArray(o.items)?o.items:[]).filter(i=>!i.waitlist).length,0);
+  const dayBlock=(day,label)=>{
+    const os=open.filter(o=>o.method==="p"&&String(o.pickup_day).slice(0,10)===day);
+    const g={};for(const o of os){const k=(o.pickup_time||"")+"|"+(o.pickup_point||"");(g[k]=g[k]||[]).push(o)}
+    const keys=Object.keys(g).sort();
+    return `<div class="day"><h2>${label} · ${esc(dayMn(day))}</h2>${keys.length?keys.map(k=>{const [tm,pt]=k.split("|");return `<div class="slot"><h3>${esc(pt)} · ${esc(tm)}<span>${g[k].length} захиалга, ${nBooks(g[k])} ном</span></h3><ul>${g[k].map(line).join("")}</ul></div>`}).join(""):'<div class="empty">Хүлээлгэж өгөх захиалга алга.</div>'}</div>`;
+  };
+  const del=open.filter(o=>o.method==="d");
+  const n=open.filter(o=>o.method==="p"&&[t0,t1].includes(String(o.pickup_day).slice(0,10))).length+del.length;
+  $("cToday").textContent=n;
+  $("todayList").innerHTML=dayBlock(t0,"Өнөөдөр")+dayBlock(t1,"Маргааш")+
+    `<div class="day"><h2>Хүргэлт (хотын төв)</h2>${del.length?`<div class="slot"><h3>Хүргэх захиалга<span>${del.length} захиалга, ${nBooks(del)} ном</span></h3><ul>${del.map(o=>line(o).replace("</li>",`<br><span class="note">${esc(o.district)}${o.place?", "+esc(o.place):""}</span></li>`)).join("")}</ul></div>`:'<div class="empty">Хүргэх захиалга алга.</div>'}</div>`;
 }
 function renderBooks(){
   const q=$("bq").value.trim().toLowerCase();
@@ -217,7 +261,7 @@ function renderBooks(){
     <td data-l="Төрөл">${esc(GENRES[b.genre]||b.genre)}</td>
     <td data-l="Үнэ" class="n">${fmt(b.price)}</td>
     <td data-l="Хувь" class="n">${b.avail} / ${b.copies}</td>
-    <td data-l="Төлөв">${b.avail?`<span class="tag ok">${b.avail} байна</span>`:`<span class="tag out">Бүгд түрээсэнд</span>`}${b.next_due?`<br><span class="note">Эхний буцах: ${dt(b.next_due)}</span>`:""}</td>
+    <td data-l="Төлөв">${b.avail?`<span class="tag ok">${b.avail} байна</span>`:`<span class="tag out">Байхгүй</span>`}${b.rented?`<br><span class="note">${b.rented} түрээсэнд</span>`:""}${b.reserved?`<br><span class="note">${b.reserved} захиалгад</span>`:""}${b.next_due?`<br><span class="note">Эхний буцах: ${dt(b.next_due)}</span>`:""}</td>
     <td><div class="rowacts"><button class="btn sm" data-rent="${b.id}" ${b.avail?"":"disabled"}>Түрээслүүлэх</button><button class="btn ghost sm" data-edit="${b.id}">Засах</button><button class="btn ghost sm" data-del="${b.id}">${armed===b.id?"Тийм, устгах":"Устгах"}</button></div></td>
   </tr>`).join("")}</tbody></table>`;
 }
@@ -253,7 +297,7 @@ function openBookForm(b,prefill){
 }
 function showTab(name){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
-  ["orders","books","rentals","requests"].forEach(n=>$("tab-"+n).hidden=n!==name);
+  ["orders","today","books","rentals","requests"].forEach(n=>$("tab-"+n).hidden=n!==name);
 }
 function shrink(file){
   return new Promise((res,rej)=>{
@@ -271,7 +315,7 @@ async function handover(o){
   await DB.setOrderStatus(o.id,"handed");
 }
 
-$("of").addEventListener("change",renderOrders);
+$("of").addEventListener("change",()=>{ordFilter=$("of").value;renderOrders()});
 $("reload").addEventListener("click",()=>{say("");refresh()});
 $("bq").addEventListener("input",renderBooks);
 $("addBook").addEventListener("click",()=>openBookForm(null));
@@ -324,6 +368,7 @@ async function start(){
   if(!DB.live){$("liveFields").hidden=true;$("loginNote").textContent="Демо горим — нууц үг шаардлагагүй.";$("loginBtn").textContent="Демо горимоор нэвтрэх"}
   if(authed)refresh();
 }
+setInterval(()=>{if(!$("appView").hidden&&!document.hidden)refresh()},30000);
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();$("lerr").textContent="";
   if(!DB.live){demoIn=true;ss.set(true);return start()}

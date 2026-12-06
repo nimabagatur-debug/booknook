@@ -25,5 +25,9 @@ window.BN_CONFIG = {
 
   // Pickup slots customers can choose: days ahead (1 = tomorrow) and times
   PICKUP_DAYS: { from: 1, to: 7 },
-  PICKUP_TIMES: ["10:00", "12:00", "14:00", "16:00", "18:00", "19:00"]
+  PICKUP_TIMES: ["10:00", "12:00", "14:00", "16:00", "18:00", "19:00"],
+
+  // Unpaid ("Шинэ") orders are cancelled after this many hours and stop holding their books.
+  // If you change it, change "24 hours" in the book_status view in supabase.sql too.
+  UNPAID_CANCEL_HOURS: 24
 };

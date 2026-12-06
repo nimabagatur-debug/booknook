@@ -41,11 +41,23 @@ window.DB = (() => {
     }
     return mem;
   }
-  const withStatus = (books, rentals) => books.map(b => {
+  const HOLD_H = +C.UNPAID_CANCEL_HOURS || 24;
+  // copies held by unpaid orders (younger than HOLD_H hours) and paid orders not yet handed over
+  const holds = orders => {
+    const n = {};
+    for (const o of orders || []) {
+      const live = o.status === "paid" || (o.status === "new" && Date.now() - new Date(o.created_at) < HOLD_H * 3600e3);
+      if (!live) continue;
+      for (const i of o.items || []) if (!i.waitlist) n[i.book_id] = (n[i.book_id] || 0) + 1;
+    }
+    return n;
+  };
+  const withStatus = (books, rentals, orders) => { const h = holds(orders); return books.map(b => {
     const act = rentals.filter(r => r.book_id === b.id && !r.returned);
     const dues = act.map(r => r.due_date).sort();
-    return { ...b, rented: act.length, avail: Math.max(0, b.copies - act.length), next_due: dues[0] || null };
-  });
+    const reserved = h[b.id] || 0;
+    return { ...b, rented: act.length, reserved, avail: Math.max(0, b.copies - act.length - reserved), next_due: dues[0] || null };
+  }); };
 
   // ---- supabase ----
   let sb = null;
@@ -67,7 +79,7 @@ window.DB = (() => {
   return {
     live, iso, plusDays,
     async books() {
-      if (!live) { const m = load(); return withStatus(m.books, m.rentals); }
+      if (!live) { const m = load(); return withStatus(m.books, m.rentals, m.orders); }
       const c = await client();
       const [books, status] = await Promise.all([
         c.from("books").select("*").order("id").then(ok),
@@ -75,8 +87,8 @@ window.DB = (() => {
       ]);
       return books.map(b => {
         const s = status.find(x => x.book_id === b.id) || {};
-        const r = s.rented || 0;
-        return { ...b, rented: r, avail: Math.max(0, b.copies - r), next_due: s.next_due || null };
+        const r = s.rented || 0, res = s.reserved || 0;
+        return { ...b, rented: r, reserved: res, avail: Math.max(0, b.copies - r - res), next_due: s.next_due || null };
       });
     },
     async saveBook(b) {

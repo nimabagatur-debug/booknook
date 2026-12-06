@@ -80,11 +80,34 @@ create policy "admin manages requests" on public.requests for all to authenticat
 create policy "anyone can place an order" on public.orders for insert to anon, authenticated with check (status = 'new');
 create policy "admin manages orders" on public.orders for all to authenticated using (true) with check (true);
 
--- Public availability: copies out and the earliest return date (no renter details)
+-- Public availability: copies out on rental, earliest return date, and copies held by open orders
+-- (paid orders, and unpaid ones younger than 24 hours — keep in step with UNPAID_CANCEL_HOURS in config.js).
+-- No renter or customer details are exposed.
 create or replace view public.book_status as
-  select book_id, count(*)::int as rented, min(due_date) as next_due
-  from public.rentals where not returned group by book_id;
+  with r as (
+    select book_id, count(*)::int as n, min(due_date) as next_due
+    from public.rentals where not returned group by book_id
+  ), o as (
+    select (i->>'book_id')::bigint as book_id, count(*)::int as n
+    from public.orders, jsonb_array_elements(items) as i
+    where (status = 'paid' or (status = 'new' and created_at > now() - interval '24 hours'))
+      and coalesce((i->>'waitlist')::boolean, false) = false
+    group by 1
+  )
+  select coalesce(r.book_id, o.book_id) as book_id, coalesce(r.n, 0) as rented, r.next_due, coalesce(o.n, 0) as reserved
+  from r full join o on r.book_id = o.book_id;
 grant select on public.book_status to anon, authenticated;
+
+-- Table permissions for the website (newer Supabase projects need these explicitly)
+grant usage on schema public to anon, authenticated;
+grant select on public.books to anon, authenticated;
+grant insert, update, delete on public.books to authenticated;
+grant select, insert, update, delete on public.rentals to authenticated;
+grant insert on public.requests to anon, authenticated;
+grant select, update, delete on public.requests to authenticated;
+grant insert on public.orders to anon, authenticated;
+grant select, update, delete on public.orders to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- Cover photos: public bucket, only the admin can upload or delete
 insert into storage.buckets (id, name, public) values ('covers', 'covers', true) on conflict (id) do nothing;

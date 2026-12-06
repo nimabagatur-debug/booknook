@@ -152,6 +152,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .book .btn.added{background:var(--ox)}
 .empty{padding:40px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--soft);grid-column:1/-1}
 .empty .btn{margin-top:14px}
+.grp{font-size:24px;margin:6px 0 16px}.grp span{color:var(--soft);font-weight:500}.grid+.grp{margin-top:40px}
 .cover.ph{padding:0;overflow:hidden;background:var(--paper)}
 .cover.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .bt{font-weight:800;line-height:1.25}.ba{font-size:13px;color:var(--soft)}
@@ -160,10 +161,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="cat-head"><h2 data-t="catH"></h2><p class="note" id="catNote"></p></div>
   <div class="tools">
     <input id="q" type="search" data-tp="search">
-    <select id="sort"><option value="pop" data-t="sPop"></option><option value="az" data-t="sAz"></option><option value="low" data-t="sLow"></option><option value="avail" data-t="sAvail"></option></select>
+    <select id="sort"><option value="pop" data-t="sPop"></option><option value="az" data-t="sAz"></option><option value="low" data-t="sLow"></option></select>
   </div>
   <div class="chips" id="chips" role="group"></div>
-  <div class="grid" id="grid"><div class="empty">…</div></div>
+  <div id="grid"><div class="empty">…</div></div>
 </div></section>
 
 <style>
@@ -294,7 +295,7 @@ browse:"Ном үзэх",seePlans:"Багц харах",f1b:"₮5,000 хүртэ
 howH:"Түрээс хэрхэн ажилладаг вэ",s1h:"Номоо сонго",s1:"Ном болон түрээсийн хугацаагаа сонгоно — нэгээс дөрвөн долоо хоног.",s2h:"Бид хүргэнэ",s2:"Захиалгыг 72 цагийн дотор хотын төвд хүргэнэ. Та хаана авах боломжтой мэдээллээ үлдээгээрэй.",s3h:"Тайван унш",s3:"Хугацаа сунгах бол буцаах өдрөөс өмнө бидэнд мессеж бичээрэй.",s4h:"Буцаа эсвэл соль",s4:"Бид номыг буцааж аваад барьцааг буцаан олгоно, эсвэл дараагийн номыг тань тэр дор нь авчирна.",
 catH:"Тавиур дээрх номууд",demoNote:"Жишээ каталог — админ хуудаснаас өөрийн номоо нэмээрэй.",search:"Номын нэр эсвэл зохиолчоор хайх",sPop:"Их түрээслэгдсэн",sAz:"Нэрээр А–Я",sLow:"Үнэ: багаас их",sAvail:"Байгаа нь эхэнд",
 all:"Бүгд",hist:"Түүх",mnlit:"Монгол уран зохиол",classic:"Сонгодог",kids:"Хүүхдийн",fantasy:"Уран зөгнөл",scifi:"Шинжлэх ухааны уран зөгнөл",nonfic:"Танин мэдэхүй",self:"Өөрийгөө хөгжүүлэх",fiction:"Уран зохиол",tech:"Технологи",
-wk:"/7 хоног",inStock:n=>`${n} ширхэг байна`,out:"Бүгд түрээслэгдсэн",backOn:d=>`Буцаж ирэх: ${d}`,rent:"Түрээслэх",inBag:"Сагсанд байна ✓",wait:"Хүлээлгэд бүртгүүлэх",waiting:"Хүлээлгэд байна ✓",
+wk:"/7 хоног",inStock:n=>`${n} ширхэг байна`,out:"Бүгд түрээслэгдсэн",backOn:d=>`Буцаж ирэх: ${d}`,reservedL:"Захиалагдсан",grpAvail:"Түрээслэх боломжтой",grpOut:"Түрээслэгдсэн",taken:"Уучлаарай, сагсан дахь зарим ном саяхан захиалагдсан тул хүлээлэгт шилжлээ. Шалгаад дахин баталгаажуулна уу.",cancelNote:h=>`${h} цагийн дотор төлбөр ороогүй бол захиалга цуцлагдана.`,rent:"Түрээслэх",inBag:"Сагсанд байна ✓",wait:"Хүлээлгэд бүртгүүлэх",waiting:"Хүлээлгэд байна ✓",
 none:q=>`“${q}” гэсэн ном манай тавиур дээр алга.`,suggestIt:"Энэ номыг санал болгох",loadErr:"Номын жагсаалтыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.",
 reqH:"Хайсан ном алга уу?",reqP:"Унших гэсэн номынхоо нэрийг бидэнд үлдээгээрэй. Олж ирвэл бид танд мэдэгдэнэ.",rt:"Номын нэр",ra:"Зохиолч (заавал биш)",rSend:"Санал илгээх",
 rE1:"Номын нэрээ оруулна уу.",rE2:"Холбогдох 8 оронтой утасны дугаараа оруулна уу.",rThanks:"Баярлалаа! Номыг олж ирвэл бид танд мэдэгдэнэ.",rCopyP:"Доорх хүсэлтийг хуулж Messenger-ээр бидэнд илгээгээрэй.",rHead:"Номын хүсэлт",
@@ -327,7 +328,7 @@ browse:"Browse books",seePlans:"See plans",f1b:"up to ₮5,000",f1:"per book, pe
 howH:"How renting works",s1h:"Pick your books",s1:"Choose titles and a rental period — one to four weeks.",s2h:"We deliver",s2:"We deliver to the city centre within 72 hours. Tell us where you can collect your books.",s3h:"Read at your pace",s3:"Need more time? Message us before the due date to extend.",s4h:"Return or swap",s4:"We collect the books and refund your deposit, or bring the next ones in the same trip.",
 catH:"Books on the shelf",demoNote:"Sample catalog — add your own books from the admin page.",search:"Search title or author",sPop:"Most rented",sAz:"Title A–Z",sLow:"Price: low to high",sAvail:"Available first",
 all:"All",hist:"History",mnlit:"Mongolian literature",classic:"Classics",kids:"Kids",fantasy:"Fantasy",scifi:"Sci-fi",nonfic:"Nonfiction",self:"Self-help",fiction:"Fiction",tech:"Tech",
-wk:"/wk",inStock:n=>`${n} on the shelf`,out:"All copies rented out",backOn:d=>`Back on ${d}`,rent:"Rent this book",inBag:"In your bag ✓",wait:"Join waitlist",waiting:"On waitlist ✓",
+wk:"/wk",inStock:n=>`${n} on the shelf`,out:"All copies rented out",backOn:d=>`Back on ${d}`,reservedL:"Reserved",grpAvail:"Available to rent",grpOut:"Rented out",taken:"Sorry, a book in your bag was just reserved by someone else, so it moved to the waitlist. Please check and confirm again.",cancelNote:h=>`If payment doesn't arrive within ${h} hours, the order is cancelled.`,rent:"Rent this book",inBag:"In your bag ✓",wait:"Join waitlist",waiting:"On waitlist ✓",
 none:q=>`“${q}” isn't on our shelf.`,suggestIt:"Suggest this book",loadErr:"Couldn't load the books. Please reload the page.",
 reqH:"Can't find your book?",reqP:"Leave us the title you want to read. We'll let you know when we get it.",rt:"Book title",ra:"Author (optional)",rSend:"Send suggestion",
 rE1:"Please enter the book title.",rE2:"Please enter an 8-digit phone number so we can reach you.",rThanks:"Thank you! We'll let you know when we get the book.",rCopyP:"Copy the request below and send it to us on Messenger.",rHead:"Book request",
@@ -356,6 +357,7 @@ districts:["Bayangol","Bayanzürkh","Chingeltei","Khan-Uul","Songinokhairkhan","
 date:s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}}
 };
 const OUTER=[4,6,7,8];
+const HOLD_H=+CFG.UNPAID_CANCEL_HOURS||24;
 const MULT={1:1,2:1.8,3:2.5,4:3},PLANP={Reader:25000,Family:45000},DEPOSIT=+CFG.DEPOSIT||30000;
 const url=u=>!u?"":/^https?:\/\//.test(u)?u:"https://"+u;
 const MSG=url(CFG.MESSENGER),FB=url(CFG.FACEBOOK);
@@ -398,17 +400,20 @@ function renderGrid(){
   if(!loaded)return;
   const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
   let list=BOOKS.filter(b=>(genre==="all"||b.genre===genre)&&[b.title_mn,b.title_en,b.author_mn,b.author_en].join(" ").toLowerCase().includes(q));
-  const by={pop:(a,b)=>(b.pop||0)-(a.pop||0),az:(a,b)=>ti(a).localeCompare(ti(b),lang),low:(a,b)=>a.price-b.price,avail:(a,b)=>(b.avail>0)-(a.avail>0)||(b.pop||0)-(a.pop||0)};
-  list.sort(by[s]);
-  $("grid").innerHTML=list.length?list.map(b=>{
+  const by={pop:(a,b)=>(b.pop||0)-(a.pop||0),az:(a,b)=>ti(a).localeCompare(ti(b),lang),low:(a,b)=>a.price-b.price};
+  list.sort(by[s]||by.pop);
+  if(!list.length){$("grid").innerHTML=`<div class="empty">${esc(L("none")(q))}<br><button class="btn" id="suggestBtn">${L("suggestIt")}</button></div>`;return}
+  const card=b=>{
     const inBag=bag.some(x=>x.id===b.id);
-    const st=b.avail?`<div class="avail ok">${L("inStock")(b.avail)}</div>`:`<div class="avail out">${b.next_due?L("backOn")(L("date")(b.next_due)):L("out")}</div>`;
     const cov=b.cover_url?`<div class="cover ph"><img src="${esc(b.cover_url)}" alt="${esc(ti(b))}" loading="lazy"></div><div><div class="bt">${esc(ti(b))}</div><div class="ba">${esc(au(b))}</div></div>`
       :`<div class="cover${b.light?" lt":""}" style="background:${esc(b.color)}"><strong>${esc(ti(b))}</strong><i></i><span>${esc(au(b))}</span></div>`;
+    const st=b.avail?`<div class="avail ok">${L("inStock")(b.avail)}</div>`:`<div class="avail out">${b.next_due?L("backOn")(L("date")(b.next_due)):b.reserved?L("reservedL"):L("out")}</div>`;
     return `<article class="book">${cov}
     <div class="meta"><span>${esc(L(b.genre)||b.genre)}</span><span class="price">${fmt(b.price)}${L("wk")}</span></div>${st}
-    <button class="btn${inBag?" added":""}" data-add="${b.id}">${b.avail?(inBag?L("inBag"):L("rent")):(inBag?L("waiting"):L("wait"))}</button></article>`}).join("")
-  :`<div class="empty">${esc(L("none")(q))}<br><button class="btn" id="suggestBtn">${L("suggestIt")}</button></div>`;
+    <button class="btn${inBag?" added":""}" data-add="${b.id}">${b.avail?(inBag?L("inBag"):L("rent")):(inBag?L("waiting"):L("wait"))}</button></article>`};
+  const av=list.filter(b=>b.avail>0),out=list.filter(b=>!b.avail);
+  const grp=(t,arr)=>arr.length?`<h3 class="grp">${esc(t)} <span>(${arr.length})</span></h3><div class="grid">${arr.map(card).join("")}</div>`:"";
+  $("grid").innerHTML=grp(L("grpAvail"),av)+grp(L("grpOut"),out);
 }
 function totals(){
   const items=bag.map(x=>{const b=BOOKS.find(y=>y.id===x.id);return b&&{...x,b,cost:b.avail?b.price*MULT[x.w]:0}}).filter(Boolean);
@@ -474,7 +479,7 @@ function renderBag(){
         <div class="row"><span>${L("holder")}</span><span>${esc(B.holder)}</span></div>
         <div class="row"><span>${L("ref")}</span><span>${esc(o.code)}</span></div>
         <p class="note" style="margin:8px 0 0">${L("qpay")}</p></div>
-      <p>${L("afterPay")}</p>
+      <p>${L("afterPay")}</p><p class="note">${L("cancelNote")(HOLD_H)}</p>
       ${o.ok?"":`<p class="err">${L("saveFail")}</p><pre id="otext">${esc(o.text)}</pre>`}
       ${chatBtn()}<p class="note">${L("phone")}: ${esc(CFG.PHONE)}</p></div>`;
   }
@@ -523,6 +528,10 @@ $("drawer").addEventListener("click",async e=>{
     readForm();
     const err=!form.fn?L("e1"):!/^\d{8}$/.test(form.fp.replace(/\D/g,""))?L("e2"):form.m==="d"&&!form.fa?L("e3"):"";
     if(err){$("ferr").textContent=err;return}
+    const was=totals().items.filter(i=>i.b.avail).map(i=>i.id);
+    t.disabled=true;
+    try{BOOKS=await DB.books()}catch(x){console.error(x)}
+    if(totals().items.some(i=>was.includes(i.id)&&!i.b.avail)){renderBag();renderGrid();$("ferr").textContent=L("taken");return}
     const tt=totals(),code="BN-"+Math.random().toString(36).slice(2,7).toUpperCase();
     const o={code,name:form.fn,phone:form.fp,method:form.m,
       district:form.m==="d"?L("districts")[+form.fd||0]:null,place:form.m==="d"?form.fa:null,
