@@ -332,7 +332,7 @@ reqH:"Can't find your book?",reqP:"Leave us the title you want to read. We'll le
 rE1:"Please enter the book title.",rE2:"Please enter an 8-digit phone number so we can reach you.",rThanks:"Thank you! We'll let you know when we get the book.",rCopyP:"Copy the request below and send it to us on Messenger.",rHead:"Book request",
 ptH:"Pickup points",ptP:"Collect your order from any of these points in the city centre.",
 plansH:"Read often? Take a plan.",plansP:"Pay-per-book is fine for one-off reads. Monthly plans skip the per-book fee and the deposit.",
-p0:"Pay per book",upTo:"up to ₮5,000",perBookWk:"/ book / week",p0a:"Any title, any time",p0b:"₮10,000 refundable deposit per book",p0c:"Free delivery — city centre or pickup point",
+p0:"Pay per book",upTo:"up to ₮5,000",perBookWk:"/ book / week",p0a:"Any title, any time",p0b:"₮30,000 refundable deposit per book",p0c:"Free delivery — city centre or pickup point",
 Reader:"Reader",Family:"Family",perMo:"/ month",p1a:"2 books at home at a time",p1b:"Unlimited swaps",p1c:"No deposit",p1btn:"Choose Reader",p2a:"5 books at home at a time",p2b:"Kids' books included",p2btn:"Choose Family",planNote:"Plan prices are placeholders — set your own.",
 faqH:"Questions",q1:"What if I return a book late?",a1:"If the due date passes, another week's rent is added.",
 q2:"What if a book gets damaged?",a2:"Normal wear is fine. For torn pages, water damage or a lost book we keep the deposit; if the deposit doesn't cover it, we ask for the cover price.",
@@ -355,7 +355,7 @@ districts:["Bayangol","Bayanzürkh","Chingeltei","Khan-Uul","Songinokhairkhan","
 date:s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}}
 };
 const OUTER=[4,6,7,8];
-const MULT={1:1,2:1.8,3:2.5,4:3},PLANP={Reader:25000,Family:45000},DEPOSIT=10000;
+const MULT={1:1,2:1.8,3:2.5,4:3},PLANP={Reader:25000,Family:45000},DEPOSIT=30000;
 const fmt=n=>"₮"+Math.round(n).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);

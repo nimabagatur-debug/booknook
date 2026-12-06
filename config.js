@@ -6,11 +6,11 @@ window.BN_CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_8etSWfNPoTrfxJo-0RFfSA_oevETwdP",
 
 
-  PHONE: "+976 ____ ____",
-  MESSENGER: "m.me/your-page",
+  PHONE: "+976 99306675",
+  MESSENGER: "m.me/61597272361237",
 
   // Shown on the last checkout step
-  BANK: { name_mn: "____ банк", name_en: "____ Bank", account: "____________", holder: "____" },
+  BANK: { name_mn: "Хаан банк", name_en: "Khan Bank", account: "5251544970", holder: "Бадмаараг" },
 
   // Three pickup points in the city centre (add addr_* or hours if you want them shown)
   PICKUP_POINTS: [
