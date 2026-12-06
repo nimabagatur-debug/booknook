@@ -198,11 +198,18 @@ html[lang=mn] .hero h1{font-size:clamp(26px,2.8vw,42px)}
 .pt svg{width:44px;height:44px}
 .pt h3{font-size:21px}.pt p{margin:4px 0 0;color:var(--soft)}
 .pts .sub{color:var(--soft);max-width:60ch;margin:10px 0 0}
+.pt a{display:inline-block;margin-top:8px;font-weight:700;color:var(--teal);min-height:32px}
+.map{height:380px;margin-top:20px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.map:empty{display:none}
+.pinI span{display:block;width:26px;height:26px;background:#7a1f2b;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px #0006}
+.leaflet-popup-content{font:700 14px Nunito,sans-serif}
+@media(max-width:600px){.map{height:300px}}
 @media(max-width:820px){.ptgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band pts" id="points"><div class="wrap">
   <h2 data-t="ptH"></h2><p class="sub" data-t="ptP"></p>
   <div class="ptgrid" id="ptGrid"></div>
+  <div class="map" id="ptMap" role="region" aria-label="Map"></div>
 </div></section>
 
 <style>
@@ -308,7 +315,7 @@ wk:"/7 хоног",inStock:n=>`${n} ширхэг байна`,out:"Бүгд тү�
 none:q=>`“${q}” гэсэн ном манай тавиур дээр алга.`,suggestIt:"Энэ номыг санал болгох",loadErr:"Номын жагсаалтыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.",
 reqH:"Хайсан ном алга уу?",reqP:"Унших гэсэн номынхоо нэрийг бидэнд үлдээгээрэй. Олж ирвэл бид танд мэдэгдэнэ.",rt:"Номын нэр",ra:"Зохиолч (заавал биш)",rSend:"Санал илгээх",
 rE1:"Номын нэрээ оруулна уу.",rE2:"Холбогдох 8 оронтой утасны дугаараа оруулна уу.",rThanks:"Баярлалаа! Номыг олж ирвэл бид танд мэдэгдэнэ.",rCopyP:"Доорх хүсэлтийг хуулж Messenger-ээр бидэнд илгээгээрэй.",rHead:"Номын хүсэлт",
-ptH:"Авах цэгүүд",ptP:"Захиалгаа хотын төвийн дараах цэгүүдийн аль нэгээс авах боломжтой.",
+ptH:"Авах цэгүүд",dirs:"Чиглэл авах ↗",ptP:"Захиалгаа хотын төвийн дараах цэгүүдийн аль нэгээс авах боломжтой.",
 plansH:"Байнга уншдаг уу? Багц аваарай.",plansP:"Ганц нэг ном уншихад нэг номын төлбөр хангалттай. Сарын багцад номын төлбөр, барьцаа байхгүй.",
 p0:"Нэг номоор",upTo:"₮5,000 хүртэл",perBookWk:"/ ном / 7 хоног",p0a:"Хүссэн номоо хүссэн үедээ",p0b:"Ном бүрт {dep} буцаан олгох барьцаа",p0c:"Хүргэлт үнэгүй — хотын төв эсвэл авах цэгт",
 Reader:"Уншигч",Family:"Гэр бүл",perMo:"/ сар",p1a:"Гэртээ нэг дор 2 ном",p1b:"Хязгааргүй солилт",p1c:"Барьцаа шаардлагагүй",p1btn:"Уншигч сонгох",p2a:"Гэртээ нэг дор 5 ном",p2b:"Хүүхдийн номууд багтсан",p2btn:"Гэр бүл сонгох",planNote:"Багцын үнэ жишээ — өөрийн үнээ тавиарай.",
@@ -321,7 +328,7 @@ footTag:"Ном түрээсийн үйлчилгээ, Улаанбаатар",c
 bagT:"Түрээсийн сагс",formT:"Хүлээн авах мэдээлэл",doneT:"Захиалга хүлээн авлаа",empty:"Сагс хоосон байна.<br>Тавиураас ном нэмж эхлээрэй.",planRow:p=>`${p} багц`,planSub:"Сар бүр, эхний хүргэлтээс эхэлнэ",rm:"Хасах",
 periods:{1:"1 долоо хоног",2:"2 долоо хоног",3:"3 долоо хоног",4:"4 долоо хоног"},dueL:"Буцаах:",waitNote:"Хүлээлэг — ном буцаж ирэхэд бид мессеж бичнэ",
 rentL:"Түрээс",depL:"Буцаан олгох барьцаа",delL:"Хүргэлт",free:"Үнэгүй",totL:"Нийт төлөх дүн",mo:"/сар",more:k=>`Дахиад ${k} ном нэмбэл хүргэлт үнэгүй.`,cont:"Үргэлжлүүлэх",
-fn:"Нэр",fp:"Утас",fpPh:"8 оронтой",how:"Номоо яаж авах вэ?",mD:"Хүргэлт (хотын төв)",mP:"Цэгээс авах",fd:"Дүүрэг",fa:"Хаана авах боломжтой вэ?",faPh:"Ажлын газар, байр, эсвэл хотын төвд уулзах газар",fpt:"Авах цэг",fday:"Өдөр",ftime:"Цаг",addMore:"Өөр ном нэмэх",detailsH:"Таны мэдээлэл",whereL:"Хаанаас авах вэ?",weeksL:"долоо хоног",orderBtn:"Захиалах",
+fn:"Нэр",fp:"Утас",fpPh:"8 оронтой",how:"Номоо яаж авах вэ?",mD:"Хүргэлт (хотын төв)",mP:"Цэгээс авах",fd:"Дүүрэг",fa:"Хаана авах боломжтой вэ?",faPh:"Ажлын газар, байр, эсвэл хотын төвд уулзах газар",fpt:"Авах цэг",fday:"Өдөр",ftime:"Цаг",addMore:"Өөр ном нэмэх",callNote:"Бид тантай утсаар холбогдож цагаа тохирно.",detailsH:"Таны мэдээлэл",whereL:"Хаанаас авах вэ?",weeksL:"долоо хоног",orderBtn:"Захиалах",
 dayS:s=>{const [y,m,d]=s.split("-").map(Number);if(s===DB.plusDays(1))return "Маргааш";return `${["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"][new Date(y,m-1,d).getDay()]} ${m}/${d}`},slotL:"Авах цаг",
 outer:"Бид тантай холбогдож хотын төвд уулзах цагаа тохирно.",
 e1:"Нэрээ оруулна уу.",e2:"8 оронтой утасны дугаар оруулна уу.",e3:"Номоо хаана авахаа бичнэ үү.",place:"Захиалга баталгаажуулах",back:"Сагс руу буцах",
@@ -342,7 +349,7 @@ wk:"/wk",inStock:n=>`${n} on the shelf`,out:"All copies rented out",backOn:d=>`B
 none:q=>`“${q}” isn't on our shelf.`,suggestIt:"Suggest this book",loadErr:"Couldn't load the books. Please reload the page.",
 reqH:"Can't find your book?",reqP:"Leave us the title you want to read. We'll let you know when we get it.",rt:"Book title",ra:"Author (optional)",rSend:"Send suggestion",
 rE1:"Please enter the book title.",rE2:"Please enter an 8-digit phone number so we can reach you.",rThanks:"Thank you! We'll let you know when we get the book.",rCopyP:"Copy the request below and send it to us on Messenger.",rHead:"Book request",
-ptH:"Pickup points",ptP:"Collect your order from any of these points in the city centre.",
+ptH:"Pickup points",dirs:"Get directions ↗",ptP:"Collect your order from any of these points in the city centre.",
 plansH:"Read often? Take a plan.",plansP:"Pay-per-book is fine for one-off reads. Monthly plans skip the per-book fee and the deposit.",
 p0:"Pay per book",upTo:"up to ₮5,000",perBookWk:"/ book / week",p0a:"Any title, any time",p0b:"{dep} refundable deposit per book",p0c:"Free delivery — city centre or pickup point",
 Reader:"Reader",Family:"Family",perMo:"/ month",p1a:"2 books at home at a time",p1b:"Unlimited swaps",p1c:"No deposit",p1btn:"Choose Reader",p2a:"5 books at home at a time",p2b:"Kids' books included",p2btn:"Choose Family",planNote:"Plan prices are placeholders — set your own.",
@@ -355,7 +362,7 @@ footTag:"Book rental, Ulaanbaatar",chatFb:"Chat via FB Messenger",fbPage:"Facebo
 bagT:"Rental bag",formT:"How you'll get the books",doneT:"Order received",empty:"Your bag is empty.<br>Add a book from the shelf to start.",planRow:p=>`${p} plan`,planSub:"Monthly, starts with the first delivery",rm:"Remove",
 periods:{1:"1 week",2:"2 weeks",3:"3 weeks",4:"4 weeks"},dueL:"Due back",waitNote:"Waitlist — we'll message you when a copy returns",
 rentL:"Rental",depL:"Refundable deposit",delL:"Delivery",free:"Free",totL:"Total to pay",mo:"/mo",more:k=>`Add ${k} more book${k>1?"s":""} for free delivery.`,cont:"Continue",
-fn:"Name",fp:"Phone",fpPh:"8 digits",how:"How do you want the books?",mD:"Delivery (city centre)",mP:"Pickup point",fd:"District",fa:"Where can you collect them?",faPh:"Workplace, building, or a meeting place in the centre",fpt:"Pickup point",fday:"Day",ftime:"Time",addMore:"Add another book",detailsH:"Your details",whereL:"Where will you collect?",weeksL:"weeks",orderBtn:"Place order",
+fn:"Name",fp:"Phone",fpPh:"8 digits",how:"How do you want the books?",mD:"Delivery (city centre)",mP:"Pickup point",fd:"District",fa:"Where can you collect them?",faPh:"Workplace, building, or a meeting place in the centre",fpt:"Pickup point",fday:"Day",ftime:"Time",addMore:"Add another book",callNote:"We'll call you to agree on the time.",detailsH:"Your details",whereL:"Where will you collect?",weeksL:"weeks",orderBtn:"Place order",
 dayS:s=>{const [y,m,d]=s.split("-").map(Number);if(s===DB.plusDays(1))return "Tomorrow";return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})},slotL:"Pickup time",
 outer:"We'll contact you to arrange a time to meet in the city centre.",
 e1:"Please enter your name.",e2:"Please enter an 8-digit phone number.",e3:"Please tell us where you can collect the books.",place:"Confirm order",back:"Back to bag",
@@ -381,7 +388,7 @@ let lang=store.get("bn-lang","mn");if(!T[lang])lang="mn";
 let BOOKS=[],loaded=false,loadFailed=false;
 let bag=store.get("bn-bag",[]),genre="all",step="bag",plan=null;
 let form=store.get("bn-form2",{m:"p",fd:"0",pt:"0"}),lastOrder=null;
-const TIMES=CFG.PICKUP_TIMES||["10:00","14:00","18:00"],PD=CFG.PICKUP_DAYS||{from:1,to:7};
+const PD=CFG.PICKUP_DAYS||{from:1,to:7};
 const slotDays=()=>{const a=[];for(let i=PD.from;i<=PD.to;i++)a.push(DB.plusDays(i));return a};
 const L=k=>T[lang][k];
 const ti=b=>lang==="mn"?b.title_mn:(b.title_en||b.title_mn);
@@ -389,6 +396,7 @@ const au=b=>lang==="mn"?(b.author_mn||b.author_en):(b.author_en||b.author_mn);
 const dueISO=w=>DB.plusDays(w*7);
 const PIN=`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="var(--ox)"/><path d="M22 10c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fff"/><circle cx="22" cy="19" r="3.5" fill="var(--ox)"/></svg>`;
 const ptName=i=>{const p=PTS[i]||{};return lang==="mn"?p.mn:p.en};
+const gmap=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.lat!=null&&p.lng!=null&&!p.map?`${p.lat},${p.lng}`:(p.map||p.en||p.mn||""));
 const ptAddr=i=>{const p=PTS[i]||{};return lang==="mn"?p.addr_mn:p.addr_en};
 
 function applyLang(){
@@ -402,8 +410,8 @@ function applyLang(){
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   setContact();
   $("catNote").textContent=DB.live?"":L("demoNote");
-  $("ptGrid").innerHTML=PTS.map((p,i)=>`<div class="pt">${PIN}<div><h3>${esc(ptName(i))}</h3>${ptAddr(i)?`<p>${esc(ptAddr(i))}</p>`:""}${p.hours?`<p>${esc(p.hours)}</p>`:""}</div></div>`).join("");
-  renderChips();renderGrid();renderBag();
+  $("ptGrid").innerHTML=PTS.map((p,i)=>`<div class="pt">${PIN}<div><h3>${esc(ptName(i))}</h3>${ptAddr(i)?`<p>${esc(ptAddr(i))}</p>`:""}${p.hours?`<p>${esc(p.hours)}</p>`:""}<a href="${esc(gmap(p))}" target="_blank" rel="noopener">${L("dirs")}</a></div></div>`).join("");
+  renderChips();renderGrid();renderBag();updatePins();
 }
 function renderChips(){
   const genres=["all",...new Set(BOOKS.map(b=>b.g||b.genre))];
@@ -478,7 +486,6 @@ function renderBag(){
   if(!t.items.length&&!plan){body.innerHTML=`<div class="empty" style="margin-top:20px">${L("empty")}</div>`;renderSum();return}
   const days=slotDays();
   if(!days.includes(form.pd))form.pd=days[0];
-  if(!TIMES.includes(form.ptime))form.ptime=TIMES[0];
   if(!PTS[+form.pt])form.pt="0";
   const cur=form.m==="d"?"d":"p"+(+form.pt||0);
   const where=[...PTS.map((p,i)=>["p"+i,ptName(i)]),["d",L("mD")]];
@@ -492,18 +499,20 @@ function renderBag(){
       <div><label for="fp">${L("fp")}</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel" placeholder="${L("fpPh")}" value="${esc(form.fp)}"></div></div>
       <label>${L("whereL")}</label>
       <div class="chips2" role="group" aria-label="${esc(L("whereL"))}">${where.map(([v,n])=>`<button type="button" class="chip2" data-where="${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join("")}</div>
+      ${form.m!=="d"&&ptAddr(+form.pt)?`<p class="note" style="margin:6px 0 0">${esc(ptAddr(+form.pt))}</p>`:""}
+      <label>${L("fday")}</label><div class="chips2" role="group" aria-label="${esc(L("fday"))}">${days.map(d=>`<button type="button" class="chip2" data-day="${d}" aria-pressed="${d===form.pd}">${esc(L("dayS")(d))}</button>`).join("")}</div>
+      <p class="hint">${L("callNote")}</p>
       ${form.m==="d"?`<label for="fd">${L("fd")}</label><select id="fd">${L("districts").map((d,i)=>`<option value="${i}"${+form.fd===i?" selected":""}>${d}</option>`).join("")}</select>
         <div class="hint" id="outerNote" ${OUTER.includes(+form.fd)?"":"hidden"}>${L("outer")}</div>
         <label for="fa">${L("fa")}</label><textarea id="fa" rows="2" placeholder="${L("faPh")}">${esc(form.fa)}</textarea>`
-      :`${ptAddr(+form.pt)?`<p class="note" style="margin:6px 0 0">${esc(ptAddr(+form.pt))}</p>`:""}
-        <label>${L("fday")}</label><div class="chips2" role="group" aria-label="${esc(L("fday"))}">${days.map(d=>`<button type="button" class="chip2" data-day="${d}" aria-pressed="${d===form.pd}">${esc(L("dayS")(d))}</button>`).join("")}</div>
-        <label>${L("ftime")}</label><div class="chips2" role="group" aria-label="${esc(L("ftime"))}">${TIMES.map(x=>`<button type="button" class="chip2" data-time="${esc(x)}" aria-pressed="${x===form.ptime}">${esc(x)}</button>`).join("")}</div>`}
+      :""}
       <div class="err" id="ferr" role="alert"></div></form>`;
   renderSum();
 }
 function orderText(t,code){
   const lines=t.items.map(i=>i.b.avail?`• ${ti(i.b)} — ${L("periods")[i.w]} (${L("oDue")} ${L("date")(dueISO(i.w))}) ${fmt(i.cost)}`:`• ${ti(i.b)} — ${L("oWait")}`);
-  const where=form.m==="p"?`${L("mP")}: ${ptName(+form.pt)} — ${form.pd?L("dayL")(form.pd):""} ${form.ptime||""}`:`${L("mD")}: ${L("districts")[+form.fd||0]}${form.fa?", "+form.fa:""}`;
+  const day=form.pd?` — ${L("dayL")(form.pd)}`:"";
+  const where=form.m!=="d"?`${L("mP")}: ${ptName(+form.pt)}${day}`:`${L("mD")}: ${L("districts")[+form.fd||0]}${form.fa?", "+form.fa:""}${day}`;
   return `${L("oHead")} ${code||""}\n${plan?`${L("oPlan")}: ${L(plan)}\n`:""}${lines.join("\n")}\n${L("totL")}: ${fmt(t.total)}\n\n${L("fn")}: ${form.fn}\n${L("fp")}: ${form.fp}\n${where}`;
 }
 function openBag(){document.body.classList.add("open");$("drawer").setAttribute("aria-hidden","false");renderBag();setTimeout(()=>$("closeBag").focus(),50)}
@@ -535,7 +544,6 @@ $("drawer").addEventListener("click",async e=>{
   if(d.w){syncForm();bag.find(x=>x.id===+d.w).w=+d.v;renderBag();return}
   if(d.where){syncForm();if(d.where==="d")form.m="d";else{form.m="p";form.pt=d.where.slice(1)}store.set("bn-form2",form);renderBag();return}
   if(d.day){syncForm();form.pd=d.day;store.set("bn-form2",form);renderBag();return}
-  if(d.time){syncForm();form.ptime=d.time;store.set("bn-form2",form);renderBag();return}
   if(t.id==="addMore"){closeBag();$("books").scrollIntoView({behavior:"smooth"});return}
   if(d.rm){syncForm();bag=bag.filter(x=>x.id!==+d.rm);renderBag();renderGrid()}
   else if(t.hasAttribute("data-plan-rm")){syncForm();plan=null;renderBag()}
@@ -551,7 +559,7 @@ $("drawer").addEventListener("click",async e=>{
     const tt=totals(),code="BN-"+Math.random().toString(36).slice(2,7).toUpperCase();
     const o={code,name:form.fn,phone:form.fp,method:form.m==="d"?"d":"p",
       district:form.m==="d"?L("districts")[+form.fd||0]:null,place:form.m==="d"?form.fa:null,
-      pickup_point:form.m!=="d"?ptName(+form.pt):null,pickup_day:form.m!=="d"?form.pd:null,pickup_time:form.m!=="d"?form.ptime:null,
+      pickup_point:form.m!=="d"?ptName(+form.pt):null,pickup_day:form.pd||null,pickup_time:null,
       plan,items:tt.items.map(i=>({book_id:i.b.id,title:i.b.title_mn,weeks:i.b.avail?i.w:0,cost:i.cost,waitlist:!i.b.avail})),total:tt.total,lang};
     t.textContent=L("saving");
     let ok=true;try{await DB.addOrder(o)}catch(x){ok=false;console.error(x)}
@@ -578,7 +586,25 @@ function setContact(){
   $("cMsg").hidden=!MSG;if(MSG){$("cMsg").href=MSG;$("cMsg").textContent=L("chatFb")}
   $("cFb").hidden=!FB;if(FB){$("cFb").href=FB;$("cFb").textContent=L("fbPage")}
 }
-applyLang();loadBooks();
+let MAP=null;const PINS=[];
+function updatePins(){PINS.forEach(([m,i])=>m.setPopupContent(`${esc(ptName(i))}${ptAddr(i)?"<br>"+esc(ptAddr(i)):""}`))}
+function initMap(){
+  const pts=PTS.map((p,i)=>[p,i]).filter(([p])=>typeof p.lat==="number"&&typeof p.lng==="number");
+  if(!pts.length)return;
+  const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css";document.head.appendChild(css);
+  const js=document.createElement("script");js.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js";
+  js.onload=()=>{try{
+    MAP=window.L.map("ptMap",{scrollWheelZoom:false});
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(MAP);
+    const icon=window.L.divIcon({className:"pinI",html:"<span></span>",iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-24]});
+    for(const [p,i] of pts)PINS.push([window.L.marker([p.lat,p.lng],{icon,title:ptName(i)}).addTo(MAP).bindPopup(""),i]);
+    updatePins();
+    if(pts.length===1)MAP.setView([pts[0][0].lat,pts[0][0].lng],15);else MAP.fitBounds(pts.map(([p])=>[p.lat,p.lng]),{padding:[40,40]});
+  }catch(e){console.error(e)}};
+  js.onerror=()=>{$("ptMap").remove()};
+  document.body.appendChild(js);
+}
+applyLang();loadBooks();initMap();
 }
 </script>
 </body>
