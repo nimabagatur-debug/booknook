@@ -53,7 +53,7 @@ window.DB = (() => {
     if (sb) return sb;
     if (!window.supabase) await new Promise((ok, no) => {
       const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
       s.onload = ok; s.onerror = () => no(new Error("Supabase library failed to load"));
       document.head.appendChild(s);
     });
