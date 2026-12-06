@@ -225,7 +225,8 @@ function renderOrders(){
   $("ordList").innerHTML=!list.length?`<div class="empty">${orders.length?"Энэ төлөвт захиалга алга.":"Захиалга ирээгүй байна. Үйлчлүүлэгч сайтаар захиалга өгөхөд энд гарна."}</div>`:
   list.map(o=>{
     const items=Array.isArray(o.items)?o.items:[];
-    const where=o.method==="p"?`<b>${esc(o.pickup_point)}</b><br>${esc(dayMn(o.pickup_day))} · ${esc(o.pickup_time)}`:`<b>Хүргэлт:</b> ${esc(o.district)}<br>${esc(o.place)}`;
+    const day=o.pickup_day?`<br>${esc(dayMn(o.pickup_day))}${o.pickup_time?" · "+esc(o.pickup_time):""}`:"";
+    const where=o.method==="p"?`<b>${esc(o.pickup_point)}</b>${day}`:`<b>Хүргэлт:</b> ${esc(o.district)}<br>${esc(o.place)}${day}`;
     const btns=o.status==="new"?`<button class="btn sm" data-paid="${o.id}">Төлбөр орсон</button><button class="btn ghost sm" data-cancel="${o.id}">${armed==="c"+o.id?"Тийм, цуцлах":"Цуцлах"}</button>`
       :o.status==="paid"?`<button class="btn sm" data-hand="${o.id}">Хүлээлгэж өгсөн</button><button class="btn ghost sm" data-cancel="${o.id}">${armed==="c"+o.id?"Тийм, цуцлах":"Цуцлах"}</button>`:"";
     return `<article class="ord ${esc(o.status)}">
@@ -238,19 +239,21 @@ function renderOrders(){
 }
 function renderToday(){
   const t0=today(),t1=DB.plusDays(1),open=orders.filter(active);
-  const line=o=>`<li><b>${esc(o.code)}</b>${o.status==="new"?'<span class="unpaid">Төлөөгүй</span>':""} · ${esc(o.name)} · ${esc(o.phone)}<br><span class="note">${(Array.isArray(o.items)?o.items:[]).filter(i=>!i.waitlist).map(i=>esc(i.title)).join(", ")||"—"}</span></li>`;
-  const nBooks=os=>os.reduce((n,o)=>n+(Array.isArray(o.items)?o.items:[]).filter(i=>!i.waitlist).length,0);
+  const items=o=>(Array.isArray(o.items)?o.items:[]).filter(i=>!i.waitlist);
+  const nBooks=os=>os.reduce((n,o)=>n+items(o).length,0);
+  const line=o=>`<li><b>${esc(o.code)}</b>${o.status==="new"?'<span class="unpaid">Төлөөгүй</span>':""} · ${esc(o.name)} · ${esc(o.phone)}<br><span class="note">${items(o).map(i=>esc(i.title)).join(", ")||"—"}</span>${o.method==="d"?`<br><span class="note">${esc(o.district)}${o.place?", "+esc(o.place):""}</span>`:""}</li>`;
+  const slot=(title,os)=>`<div class="slot"><h3>${esc(title)}<span>${os.length} захиалга, ${nBooks(os)} ном</span></h3><ul>${os.map(line).join("")}</ul></div>`;
+  const dayOf=o=>String(o.pickup_day||"").slice(0,10);
   const dayBlock=(day,label)=>{
-    const os=open.filter(o=>o.method==="p"&&String(o.pickup_day).slice(0,10)===day);
-    const g={};for(const o of os){const k=(o.pickup_time||"")+"|"+(o.pickup_point||"");(g[k]=g[k]||[]).push(o)}
+    const os=open.filter(o=>dayOf(o)===day);
+    const g={};for(const o of os){const k=o.method==="d"?"~Хүргэлт (хотын төв)":(o.pickup_point||"—");(g[k]=g[k]||[]).push(o)}
     const keys=Object.keys(g).sort();
-    return `<div class="day"><h2>${label} · ${esc(dayMn(day))}</h2>${keys.length?keys.map(k=>{const [tm,pt]=k.split("|");return `<div class="slot"><h3>${esc(pt)} · ${esc(tm)}<span>${g[k].length} захиалга, ${nBooks(g[k])} ном</span></h3><ul>${g[k].map(line).join("")}</ul></div>`}).join(""):'<div class="empty">Хүлээлгэж өгөх захиалга алга.</div>'}</div>`;
+    return `<div class="day"><h2>${label} · ${esc(dayMn(day))}</h2>${keys.length?keys.map(k=>slot(k.replace(/^~/,""),g[k])).join(""):'<div class="empty">Хүлээлгэж өгөх захиалга алга.</div>'}</div>`;
   };
-  const del=open.filter(o=>o.method==="d");
-  const n=open.filter(o=>o.method==="p"&&[t0,t1].includes(String(o.pickup_day).slice(0,10))).length+del.length;
-  $("cToday").textContent=n;
-  $("todayList").innerHTML=dayBlock(t0,"Өнөөдөр")+dayBlock(t1,"Маргааш")+
-    `<div class="day"><h2>Хүргэлт (хотын төв)</h2>${del.length?`<div class="slot"><h3>Хүргэх захиалга<span>${del.length} захиалга, ${nBooks(del)} ном</span></h3><ul>${del.map(o=>line(o).replace("</li>",`<br><span class="note">${esc(o.district)}${o.place?", "+esc(o.place):""}</span></li>`)).join("")}</ul></div>`:'<div class="empty">Хүргэх захиалга алга.</div>'}</div>`;
+  const noDay=open.filter(o=>!dayOf(o));
+  $("cToday").textContent=open.filter(o=>[t0,t1].includes(dayOf(o))).length;
+  $("todayList").innerHTML=`<p class="note">Цагийг үйлчлүүлэгчтэй утсаар тохирно.</p>`+dayBlock(t0,"Өнөөдөр")+dayBlock(t1,"Маргааш")+
+    (noDay.length?`<div class="day"><h2>Огноогүй захиалга</h2>${slot("Өдөр сонгоогүй",noDay)}</div>`:"");
 }
 function renderBooks(){
   const q=$("bq").value.trim().toLowerCase();
