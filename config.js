@@ -2,8 +2,9 @@
 window.BN_CONFIG = {
   // Supabase project (Settings → API). Leave both empty to run in demo mode:
   // sample books, and every change is saved only in the current browser.
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://axedxxetfylmpiufjdlw.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_8etSWfNPoTrfxJo-0RFfSA_oevETwdP",
+
 
   PHONE: "+976 ____ ____",
   MESSENGER: "m.me/your-page",
